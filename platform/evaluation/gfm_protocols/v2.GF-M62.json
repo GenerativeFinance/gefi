@@ -1,0 +1,336 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M62",
+  "version": "v2",
+  "title": "FX triangular arbitrage scanner: the corrected version 1.1.0",
+  "registeredAt": "2027-01-01T21:00:02Z",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Do the cycles of fx-triangular-cycle-1.1.0 equal an independent recomputation, and does it never call an edge an opportunity when rounded quotes could explain it?",
+    "rationale": "Version 1.0.0 treats a displayed price as exact. In rounded quotes of a market without any gain, it then reports gains that do not exist."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, cycle-economics-mismatch-count, cycle-enumeration-mismatch-count, classification-mismatch-count, leg-chain-violation-count, fee-monotonicity-violation-count, controlled-refusal-mismatch-count, worst-edge-mismatch-count, rounded-market-opportunity-count, precision-monotonicity-violation-count, reexecution-mismatch-count.",
+    "null": "At least one amount differs from the recomputation, or an edge that rounding could explain is called an opportunity."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against independent recomputation on public synthetic cases.",
+    "prohibited": [
+      "Any trading decision",
+      "Evidence of gains in a real market"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "fx-triangular-110-2027-01-01",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed quotes; no licensed market, customer or personal data",
+        "snapshotSha256": "aaf312c8a7e7e64457c4781820e6831f8cddd835a6c8ec77fe1d74b9ab157630"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "v1 measured 1.0.0 on the seven first cases and passed. The hand-worked cases of this study were run once with 1.1.0 before registration, and all 62 checks held. Unit tests of 1.1.0 had also run on other made-up quotes. The registered measures had not run."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic exact-rational cycle scanner: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "Every criterion, limit and metric of v1 is kept. Only the number of hand-derived checks follows the study.",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen fx-triangular-110-2027-01-01 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "cycle-economics-mismatch-count",
+      "unit": "fields",
+      "description": "Over every computed execution: per cycle, the leg input and output amounts, grossFactorAfterFees, netBps, limitingStartNotional, executedStartNotional, finalAmount, netPnLStartCurrency and every partial-fill final amount, residual inventory and P&L excluding residual, compared as exact rationals with the independent recomputation from the quotes",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "cycle-enumeration-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose set of cycle paths differs from every ordered pair of other quoted currencies whose three legs are all directly quoted (no inverse or cross synthesis)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "classification-mismatch-count",
+      "unit": "cycles",
+      "description": "Cycles whose quoteAgesMs, staleQuoteIds, status or latencySensitivity rows differ from the recomputation, plus executions whose opportunityCount or staleRejectionCount differ from the recomputed cycle statuses",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "leg-chain-violation-count",
+      "unit": "legs",
+      "description": "Legs whose from/to do not follow the cycle path, whose input differs from the previous leg's output (or the executed notional for the first leg), or whose last output differs from finalAmount",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "fee-monotonicity-violation-count",
+      "unit": "grid steps",
+      "description": "Consecutive uniformFeeBps grid points at which the opportunity cycle's netBps does not strictly decrease, or at which a cycle is an opportunity at a higher fee but not at a lower one",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "no-inverse-synthesis and each registered refusal mutation whose errorCode differs from the registered code (NO_SUPPORTED_CYCLE for no-inverse-synthesis), or that returns cycles",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "worst-edge-mismatch-count",
+      "unit": "cycles",
+      "description": "Cycles whose leastFavourableNetBps differs from the smallest edge over every combination of the highest and lowest price that the displayed bids and asks can stand for, as exact rationals, or whose status is not rejected_within_rounding exactly when the displayed edge is an opportunity and the worst edge is not above minNetBps, plus executions whose roundingRejectionCount differs",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "rounded-market-opportunity-count",
+      "unit": "cycles",
+      "description": "Cycles called an opportunity in the roundedMarkets of the grid. Their prices before rounding allow no gain, so each such cycle would come from rounding alone",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "precision-monotonicity-violation-count",
+      "unit": "grid steps",
+      "description": "Consecutive entries of precisionSteps at which a worst edge decreases although the prices are known more exactly, or an opportunity becomes a rejection",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reference-opportunity-count",
+      "unit": "cycles",
+      "description": "sum of opportunityCount over the computed reference cases",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reference-max-net-bps",
+      "unit": "basis points",
+      "description": "largest netBps of any opportunity cycle in the reference cases, as a float of the exact rational",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "opportunity-latency-headroom",
+      "unit": "milliseconds",
+      "description": "maxQuoteAgeMs minus the largest quote age of the opportunity cycle in opportunity-and-size-limit at latency 0",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "opportunity-breakeven-fee-grid-bps",
+      "unit": "basis points",
+      "description": "largest uniformFeeBps grid value at which the base cycle is still an opportunity",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "market-opportunity-rate",
+      "unit": "ratio",
+      "description": "unavailable: no permitted, synchronized FX quote snapshot exists (#85); the population is hand-built synthetic quotes",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "market-net-after-cost-margin",
+      "unit": "basis points",
+      "description": "unavailable: no permitted quote, fee-schedule or execution data; synthetic fees are declared constants",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "market-delay-sensitivity",
+      "unit": "milliseconds",
+      "description": "unavailable: no venue timestamps or measured latency; latency is a caller-declared constant",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reference-rounding-rejection-count",
+      "unit": "cycles",
+      "description": "Cycles of the reference cases rejected because rounding could explain the edge",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "rounded-market-phantom-edge-count",
+      "unit": "cycles",
+      "description": "Cycles of roundedMarkets whose displayed prices show an edge although the prices before rounding allow none: what 1.0.0 would call an opportunity",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent_recomputation",
+      "source": "The recomputation of v1 from the quotes, with exact rationals. The worst edge is found apart from it: the smallest edge over every combination of the highest and lowest price that each displayed bid and ask can stand for."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 62,
+      "description": "Every hand-derived check of the frozen fx-triangular-110-2027-01-01 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "cycle-economics-mismatch-count",
+      "metricId": "cycle-economics-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution: per cycle, the leg input and output amounts, grossFactorAfterFees, netBps, limitingStartNotional, executedStartNotional, finalAmount, netPnLStartCurrency and every partial-fill final amount, residual inventory and P&L excluding residual, compared as exact rationals with the independent recomputation from the quotes",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "cycle-enumeration-mismatch-count",
+      "metricId": "cycle-enumeration-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose set of cycle paths differs from every ordered pair of other quoted currencies whose three legs are all directly quoted (no inverse or cross synthesis)",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "classification-mismatch-count",
+      "metricId": "classification-mismatch-count",
+      "unit": "cycles",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Cycles whose quoteAgesMs, staleQuoteIds, status or latencySensitivity rows differ from the recomputation, plus executions whose opportunityCount or staleRejectionCount differ from the recomputed cycle statuses",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "leg-chain-violation-count",
+      "metricId": "leg-chain-violation-count",
+      "unit": "legs",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Legs whose from/to do not follow the cycle path, whose input differs from the previous leg's output (or the executed notional for the first leg), or whose last output differs from finalAmount",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "fee-monotonicity-violation-count",
+      "metricId": "fee-monotonicity-violation-count",
+      "unit": "grid steps",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Consecutive uniformFeeBps grid points at which the opportunity cycle's netBps does not strictly decrease, or at which a cycle is an opportunity at a higher fee but not at a lower one",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "no-inverse-synthesis and each registered refusal mutation whose errorCode differs from the registered code (NO_SUPPORTED_CYCLE for no-inverse-synthesis), or that returns cycles",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "worst-edge-mismatch-count",
+      "metricId": "worst-edge-mismatch-count",
+      "unit": "cycles",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Cycles whose leastFavourableNetBps differs from the smallest edge over every combination of the highest and lowest price that the displayed bids and asks can stand for, as exact rationals, or whose status is not rejected_within_rounding exactly when the displayed edge is an opportunity and the worst edge is not above minNetBps, plus executions whose roundingRejectionCount differs",
+      "basis": "exact_invariant",
+      "rationale": "The rule that 1.1.0 adds, checked without using its formula."
+    },
+    {
+      "id": "rounded-market-opportunity-count",
+      "metricId": "rounded-market-opportunity-count",
+      "unit": "cycles",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Cycles called an opportunity in the roundedMarkets of the grid. Their prices before rounding allow no gain, so each such cycle would come from rounding alone",
+      "basis": "exact_invariant",
+      "rationale": "Prices that allow no gain must never be shown as an opportunity because they were rounded."
+    },
+    {
+      "id": "precision-monotonicity-violation-count",
+      "metricId": "precision-monotonicity-violation-count",
+      "unit": "grid steps",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Consecutive entries of precisionSteps at which a worst edge decreases although the prices are known more exactly, or an opportunity becomes a rejection",
+      "basis": "exact_invariant",
+      "rationale": "Knowing a price more exactly can only narrow the range it can lie in."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one registered here. No variant is tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.13",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M62@v2",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic quotes only: a passed criterion is not evidence of accuracy, utility or profit in use",
+    "The number of decimals is stated by the caller, and is not checked against a feed",
+    "Size, time and fill are those of the quotes: no order is placed",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against v1.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "catalogueRevision": {
+    "plan": {
+      "path": "evaluation/gfm_protocols/plans/v2.GF-M62.json",
+      "sha256": "8c05926112e457bbbb919fc863fe359ce8b31aab15eba4894764915bbf4ccfd4"
+    },
+    "supersedes": {
+      "path": "evaluation/gfm_protocols/GF-M62.json",
+      "version": "v1",
+      "sha256": "1573e3a8c852b038c5844263fcb2febe5c8b9dacb261e9446df5b989c287c1f0"
+    },
+    "change": "v1 measured fx-triangular-cycle-1.0.0. This version measures fx-triangular-cycle-1.1.0 (gefi_quant.fx_triangular_110.fx_triangular), which asks how each price was rounded and refuses an edge that rounding could explain. The owner allowed a plan to name a corrected version on 1 January 2027. v1 and its result stay as they are."
+  }
+}

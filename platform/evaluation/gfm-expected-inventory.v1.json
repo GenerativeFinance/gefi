@@ -118,7 +118,17 @@
       "referenceChecks": 27,
       "modelExecutions": 12,
       "basis": "registered_text",
-      "derivation": "27 checks on the 9 frozen reference cases. 9 reference executions plus 3: 3 vesting values."
+      "derivation": "27 checks on the 9 frozen reference cases. 9 reference executions plus 3: 3 vesting values.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "3f25f24d076019bf028937ac39add27ad84d4dc4f9af6b248e5683de2d5cec41",
+          "referenceChecks": 55,
+          "modelExecutions": 82,
+          "basis": "registered_text_and_measurement_code",
+          "derivation": "55 checks on the 19 frozen cases of mbo-dated-vesting-110-2027-01-01. 19 reference executions plus 63: 3 earned shares of v1, and 20 ordered pairs of dates with 3 splits of the award."
+        }
+      ]
     },
     "GF-M25": {
       "protocolSha256": "8c6acf7adc6333cdcd529a5253eb72fc6fb1a34669133379646084145b1688bf",
@@ -366,14 +376,42 @@
       "referenceChecks": 25,
       "modelExecutions": 25,
       "basis": "registered_text",
-      "derivation": "25 checks on the 7 frozen reference cases. 7 reference executions plus 18: 3 latencies, 7 uniform fees, 3 minimum net values, 1 latency and partial-fill execution and 4 refusals."
+      "derivation": "25 checks on the 7 frozen reference cases. 7 reference executions plus 18: 3 latencies, 7 uniform fees, 3 minimum net values, 1 latency and partial-fill execution and 4 refusals.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "54d363d344495d0b31d64111d36e76fc816a75985564ca760b30db80ffac79e6",
+          "referenceChecks": 62,
+          "modelExecutions": 126,
+          "basis": "registered_text",
+          "derivation": "62 checks on the 19 frozen cases of fx-triangular-110-2027-01-01. 19 reference executions plus 107: 3 latencies, 7 uniform fees, 3 minimum net values, 1 latency and partial-fill execution, 7 refusals, 80 rounded markets (4 x 4 prices at 5 precisions) and 6 precision steps."
+        }
+      ]
     },
     "GF-M63": {
       "protocolSha256": "1a80a59b82b4ac2d81c331f7a345a2a713e0989e9023bdad1c67f72cb23ea935",
       "referenceChecks": 20,
       "modelExecutions": 38,
       "basis": "registered_text",
-      "derivation": "20 checks on the 9 frozen reference cases. 9 reference executions plus 29: 3 valuation dates, 3 roll days, 4 financing rates, 3 quantity scales, 1 option scenario product, 3 strikes as calls and puts, and 9 refusals."
+      "derivation": "20 checks on the 9 frozen reference cases. 9 reference executions plus 29: 3 valuation dates, 3 roll days, 4 financing rates, 3 quantity scales, 1 option scenario product, 3 strikes as calls and puts, and 9 refusals.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "ddc768fe971d18ca9d4617810b393c3e62cd0358fd48d8431ac7a5c2695b7024",
+          "referenceChecks": 56,
+          "modelExecutions": 526,
+          "basis": "registered_text_and_measurement_code",
+          "derivation": "56 checks on the 20 frozen cases of calendar-spread-120-2027-01-01. 20 reference executions plus 506: 13 futures variations, 7 option variations, 12 refusals, 250 combinations of price dates and age limits (2 x 5 x 5 x 5), the 160 of them without a later price again with prices of the valuation date, and 64 pairs of volatilities (4 x 4 x 2 x 2)."
+        },
+        {
+          "version": "v3",
+          "protocolSha256": "2f3babdc6f65b60d330fabfbb46d564f7c89b9fc63c0cdb65bc9034aeb368aab",
+          "referenceChecks": 68,
+          "modelExecutions": 566,
+          "basis": "registered_text_and_measurement_code",
+          "derivation": "68 checks on the 24 frozen cases of calendar-spread-130-2027-01-01. 24 reference executions plus the 506 of v2 (see there) and 36 low volatilities (6 x 3 strikes x 2 types)."
+        }
+      ]
     },
     "GF-M64": {
       "protocolSha256": "782960469c9a5b498a29a4929db388c28a1a86ff488f72e1cbf077412e34ebea",
@@ -405,6 +443,14 @@
         {
           "version": "v2",
           "protocolSha256": "4f637eaafe111492153c482fa9d515f886f3631100324df931646e80e5cb62b7"
+        },
+        {
+          "version": "v3",
+          "protocolSha256": "fbe040f8d7e71bb01a3883d53184b586cb006f2b113b08e42fc2f7fc4d1bbc91",
+          "referenceChecks": 56,
+          "modelExecutions": 15134,
+          "basis": "registered_text_and_measurement_code",
+          "derivation": "56 checks on the 16 frozen cases of l2-replay-exact-clock-100-2027-01-01. 16 reference executions plus the 583 of v1 (see there) and 10: the dense execution once more, 5 ends of the records, 2 long time shifts and 2 sizes at the work limit, and 14,525 executions without later messages, one for each emitted row of these further executions."
         }
       ]
     },
@@ -448,7 +494,17 @@
       "referenceChecks": 25,
       "modelExecutions": 12,
       "basis": "registered_text",
-      "derivation": "25 checks on the 8 frozen reference cases. 8 reference executions plus 4: the 4 executions the grid lists."
+      "derivation": "25 checks on the 8 frozen reference cases. 8 reference executions plus 4: the 4 executions the grid lists.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "2bf871b639d2cfc991d52acc0b32f0171f8111caf700480206bcfb8ff6fde0a6",
+          "referenceChecks": 51,
+          "modelExecutions": 47,
+          "basis": "registered_text_and_measurement_code",
+          "derivation": "51 checks on the 15 frozen cases of credit-memo-facts-110-2027-01-01. 15 reference executions plus 32: the 4 of v1 (a document of another period, a forecast document and 2 missing lines) and 28 combinations of a limit, a comparison and a basis (7 x 2 x 2)."
+        }
+      ]
     },
     "GF-M78": {
       "protocolSha256": "80dec14af1b89dac0cc20c0cf8ea7618915b26bc344e93fded32598f8efa9bc2",

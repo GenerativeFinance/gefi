@@ -1150,12 +1150,14 @@
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/tests/reference_studies/mbo-2026-12-04-observed.json",
-    "input": "cases[half-vested-incentive].input",
-    "output": "cases[half-vested-incentive].observed",
-    "working": ["cases[half-vested-incentive].reference"],
-    "inputs": [{"path":"vestedPpm","label":"Part of the bonus that is earned","kind":"parts_per_million"}],
+    "file": "platform/services/quant-engine/declarations/mbo-1.1.0-example.json",
+    "inputs": [
+     {"path":"vestingSchedule[0].vestDate","label":"Day on which the first half of the bonus is earned","kind":"date"},
+     {"path":"vestingSchedule[1].vestDate","label":"Day on which the second half of the bonus is earned","kind":"date"}
+    ],
     "outputs": [
+     {"path":"vestingAsOfDate","label":"Day of the exit","kind":"date"},
+     {"path":"vestedPpm","label":"Part of the bonus that is earned","kind":"parts_per_million"},
      {"path":"stakeholderPayouts.sponsor","label":"Paid to the investor, rounded","kind":"minor_units"},
      {"path":"stakeholderPayouts.managementCommon","label":"Paid to managers for their shares, rounded","kind":"minor_units"},
      {"path":"stakeholderPayouts.managementIncentive","label":"Paid to managers as a bonus, rounded","kind":"minor_units"}
@@ -2834,71 +2836,79 @@
    }
   },
   "GF-M62": {
-   "version": {"file":"fx-triangular-cycle-1.0.0.json","chosenBy":"admitted","others":["fx-triangular-cycle-1.1.0.json"]},
+   "version": {"file":"fx-triangular-cycle-1.1.0.json","chosenBy":"admitted","others":["fx-triangular-cycle-1.0.0.json"]},
    "decision": {"file":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","quote":"Take the quoting precision; refuse an edge that rounding could explain"},
    "outputs": [
     {"path":"cycles[0].finalAmount","label":"Amount after the three exchanges","kind":"money","unit":"units.amounts","words":"Exact unrounded currency-unit Fractions","example":"cycles[0].finalAmount.exact"},
-    {"path":"cycles[0].netBps","label":"Gain or loss of the round trip","kind":"basis_points","unit":"units.threshold","words":"Strict netBps > minNetBps after fees","example":"cycles[0].netBps.exact"},
+    {"path":"cycles[0].netBps","label":"Gain or loss of the round trip","kind":"basis_points","unit":"units.threshold","words":"Strict netBps > minNetBps after fees, both as displayed and at the least favourable unrounded prices","example":"cycles[0].netBps.exact"},
+    {"path":"cycles[0].leastFavourableNetBps","label":"Gain or loss at the worst prices that rounding hides","kind":"basis_points","unit":"units.threshold","words":"Strict netBps > minNetBps after fees, both as displayed and at the least favourable unrounded prices","example":"cycles[0].leastFavourableNetBps.exact"},
     {"path":"opportunityCount","label":"Round trips above your limit","kind":"count","unit":"outputSchema.oneOf[1].required[14]","words":"Count"}
    ],
    "inputs": [
     {"path":"quotes","label":"Prices to buy and sell for each currency pair","kind":"rows"},
     {"path":"startAmount","label":"Amount at the start","kind":"money","unit":"units.amounts","words":"Exact unrounded currency-unit Fractions"},
-    {"path":"minNetBps","label":"Smallest gain that counts","kind":"basis_points","unit":"units.threshold","words":"Strict netBps > minNetBps after fees"},
+    {"path":"minNetBps","label":"Smallest gain that counts","kind":"basis_points","unit":"units.threshold","words":"Strict netBps > minNetBps after fees, both as displayed and at the least favourable unrounded prices"},
     {"path":"maxQuoteAgeMs","label":"Oldest price that is accepted","kind":"duration","unit":"horizon.quoteClock","words":"Caller asOfTimestampMs,quote timestamp and declared latency in milliseconds"},
     {"path":"latencyMs","label":"Delay before the exchange","kind":"duration","unit":"horizon.quoteClock","words":"declared latency in milliseconds"}
    ],
    "method": {
-    "give": "You give prices to buy and to sell for each currency pair, with their sizes, fees and times, the starting amount, and the smallest gain that counts.",
-    "does": "The calculation follows every round trip through three currencies. It sells at the lower price, buys at the higher price, and takes off the fee at each step. The smallest size on the way limits the amount. Old prices are refused.",
+    "give": "You give prices to buy and to sell for each currency pair, with their sizes, fees and times, the number of decimals to which each price was rounded, the starting amount, and the smallest gain that counts.",
+    "does": "The calculation follows every round trip through three currencies. It sells at the lower price, buys at the higher price, and takes off the fee at each step. The smallest size on the way limits the amount. Old prices are refused, and so is a gain that exists only because prices were rounded.",
     "get": "You get the final amount and the gain or loss of each round trip, the largest amount that fits, and the result if one step fills only in part. Nothing is traded.",
     "rules": [
-     {"file":"platform/services/quant-engine/declarations/fx-triangular-cycle-1.0.0.json","quote":"Sell base at bid or buy base at ask. Each feeBps is charged on output. No missing pair is synthesized.","at":"units.conversion"},
-     {"file":"platform/services/quant-engine/declarations/fx-triangular-cycle-1.0.0.json","quote":"Full-cycle final amount minus simulated clipped start notional in start currency; requested but unused funds are separate.","at":"units.pnl"}
+     {"file":"platform/services/quant-engine/declarations/fx-triangular-cycle-1.1.0.json","quote":"Sell base at bid or buy base at ask. Each feeBps is charged on output. No missing pair is synthesized.","at":"units.conversion"},
+     {"file":"platform/services/quant-engine/declarations/fx-triangular-cycle-1.1.0.json","quote":"Full-cycle final amount minus simulated clipped start notional in start currency; requested but unused funds are separate.","at":"units.pnl"},
+     {"file":"platform/services/quant-engine/declarations/fx-triangular-cycle-1.1.0.json","quote":"roundedToDecimals is the number of decimals bid and ask were rounded to; null means the displayed price is the price that trades.","at":"units.precision"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/fx-triangular-cycle-1.0.0-example.json",
-    "inputs": [{"path":"quotes[0].bid","label":"Price at which the first pair can be sold","kind":"number","unit":"units.quotes","words":"Bid/ask in quote currency per base currency."}],
-    "outputs": [{"path":"cycles[0].path","label":"The round trip","kind":"text"},{"path":"cycles[0].executedStartNotional.exact","label":"Amount that is exchanged, limited by the sizes on offer","kind":"money"}],
+    "file": "platform/services/quant-engine/declarations/fx-triangular-cycle-1.1.0-example.json",
+    "inputs": [
+     {"path":"quotes[0].bid","label":"Price at which the first pair can be sold","kind":"number","unit":"units.quotes","words":"Bid/ask in quote currency per base currency."}
+    ],
+    "outputs": [
+     {"path":"cycles[0].path","label":"The round trip","kind":"text"},
+     {"path":"cycles[0].executedStartNotional.exact","label":"Amount that is exchanged, limited by the sizes on offer","kind":"money"}
+    ],
     "origin": {"at":"scope"}
    }
   },
   "GF-M63": {
-   "version": {"file":"futures-calendar-marks-1.0.0.json","chosenBy":"hand","reason":"Two versions were declared when this record was built, and they calculate different things. This one works out the gain or loss of a futures spread between two dates. The version calendar-spread-1.2.0 compares supplied prices of a futures or option spread with prices from supplied assumptions. The recorded replay on made-up prices measured this one, and no recorded study of the other version was found.","measuredIn":["platform/evaluation/protocols/gfm63-fixed-calendar-replay-v1.json"],"others":["calendar-spread-1.2.0.json"]},
+   "version": {"file":"calendar-spread-1.3.0.json","chosenBy":"admitted","others":["calendar-spread-1.2.0.json","futures-calendar-marks-1.0.0.json"]},
    "decision": {"file":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","quote":"Refuse total variance that falls with expiry"},
    "question": [
     {"kind":"research","file":"platform/docs/financial/calendar-spread-optimizer-evaluation.md","quote":"Can a strictly time-valid, execution-aware model predict changes in the far-minus-near price of a specified pair of listed commodity futures, net of transaction costs, better than simple calendar/seasonality and carry-based baselines while respecting real contractual and margin constraints?"}
    ],
    "outputs": [
-    {"path":"summary.roundedNetMinor","label":"Result after costs","kind":"minor_units","unit":"rounding.policy","words":"Half-even each leg gross PnL and each explicit cost into minor units"},
-    {"path":"spreadChangePerUnit","label":"Change in the price gap for one unit, far minus near","kind":"money","unit":"units.prices","words":"Signed common-currency major units per underlying unit"},
-    {"path":"entryCurve.spreadPerUnit","label":"Price gap at the start, far minus near","kind":"money","unit":"units.prices","words":"Signed common-currency major units per underlying unit"}
+    {"path":"spreadPerUnit","label":"Price gap for one unit, far minus near","kind":"money","unit":"units.prices","words":"Prices, strike, forward and spot are in currency units per unit of the underlying, not in minor units.","example":"spreadPerUnit.exact"},
+    {"path":"carry.fairSpreadPerUnit","label":"Price gap that the supplied costs explain","kind":"money","unit":"units.prices","words":"Prices, strike, forward and spot are in currency units per unit of the underlying, not in minor units."},
+    {"path":"priceFreshness.status","label":"Are the prices recent enough?","kind":"status"}
    ],
    "inputs": [
-    {"path":"near.entryPrice","label":"Price of the near contract at the start","kind":"money","unit":"units.prices","words":"Signed common-currency major units per underlying unit, same actual contract at entry and exit.","exampleLabel":"Price of the near contract at the start (below zero means that the seller pays)"},
-    {"path":"near.exitPrice","label":"Price of the near contract at the end","kind":"money","unit":"units.prices","words":"Signed common-currency major units per underlying unit, same actual contract at entry and exit.","exampleLabel":"Price of the near contract at the end (below zero means that the seller pays)"},
-    {"path":"far.entryPrice","label":"Price of the far contract at the start","kind":"money","unit":"units.prices","words":"Signed common-currency major units per underlying unit, same actual contract at entry and exit."},
-    {"path":"far.exitPrice","label":"Price of the far contract at the end","kind":"money","unit":"units.prices","words":"Signed common-currency major units per underlying unit, same actual contract at entry and exit."},
-    {"path":"near.quantity","label":"Contracts of the near month (below zero means sold)","kind":"quantity","unit":"units.positions","words":"Signed integer contracts times positive multiplier"},
-    {"path":"costs.entryCrossingMajor","label":"Cost of opening the position","kind":"money","unit":"units.costs","words":"Explicit total-position major-unit amounts"}
+    {"path":"near.price","label":"Price of the near contract","kind":"money","unit":"units.prices","words":"Prices, strike, forward and spot are in currency units per unit of the underlying, not in minor units."},
+    {"path":"far.price","label":"Price of the far contract","kind":"money","unit":"units.prices","words":"Prices, strike, forward and spot are in currency units per unit of the underlying, not in minor units."},
+    {"path":"carry.spotPrice","label":"Price today","kind":"money","unit":"units.prices","words":"Prices, strike, forward and spot are in currency units per unit of the underlying, not in minor units."},
+    {"path":"carry.financingRate","label":"Cost of the money for a year","kind":"ratio","unit":"units.rates","words":"Financing, storage and convenience yield are shares per year with continuous compounding: 0.05 is 5 percent."},
+    {"path":"carry.storageCostRate","label":"Cost of storage for a year","kind":"ratio","unit":"units.rates","words":"Financing, storage and convenience yield are shares per year with continuous compounding: 0.05 is 5 percent."},
+    {"path":"maxPriceAgeDays","label":"Oldest price that counts as recent","kind":"duration","unit":"horizon.age","words":"An older price than maxPriceAgeDays allows is still used, and the leg and the result are marked stale."}
    ],
    "method": {
-    "give": "You give two futures contracts on the same goods with different end dates, their prices at the start and at the end, the number of contracts, and six kinds of cost.",
-    "does": "The calculation checks that both sides cover the same amount of goods. It works out the gain or loss of each contract, adds them and takes off the costs. Prices at zero or below zero are kept as they are.",
-    "get": "You get the price gap at the start and at the end, the gain or loss of each contract, and the result after costs. It does not say which position to take.",
+    "give": "You give two contracts on the same goods with different end dates, their prices and the dates of those prices, and the costs of holding the goods between the dates. For options you give volatilities instead of costs.",
+    "does": "The calculation checks that both sides cover the same amount of goods. It compares the price gap with the gap that the supplied costs or volatilities explain, and works out the effect of the changes you supply. An old price is used and marked. Two options whose volatilities contradict each other are refused.",
+    "get": "You get the price gap, the gap that your assumptions explain, the day on which to move to the next contract, and a note when a price is old. It does not say which position to take.",
     "rules": [
-     {"file":"platform/services/quant-engine/FUTURES-CALENDAR-MARKS-HANDOFF.md","quote":"Per-leg exact major-currency PnL is q*M*(exitPrice-entryPrice). Gross is the sum of both legs and equals far signed underlying units times the change in far-minus-near spread."},
-     {"file":"platform/services/quant-engine/FUTURES-CALENDAR-MARKS-HANDOFF.md","quote":"Exact unit neutrality is q_near*M_near+q_far*M_far=0"},
-     {"file":"platform/services/quant-engine/FUTURES-CALENDAR-MARKS-HANDOFF.md","quote":"Exact net is gross minus all explicit costs."}
+     {"file":"platform/services/quant-engine/declarations/calendar-spread-1.3.0.json","quote":"The two legs must offset each other exactly.","at":"units.positions"},
+     {"file":"platform/services/quant-engine/declarations/calendar-spread-1.3.0.json","quote":"An older price than maxPriceAgeDays allows is still used, and the leg and the result are marked stale.","at":"horizon.age"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/futures-calendar-marks-1.0.0-example.json",
-    "inputs": [{"path":"entryDate","label":"Start","kind":"date"},{"path":"exitDate","label":"End","kind":"date"}],
+    "file": "platform/services/quant-engine/declarations/calendar-spread-1.3.0-example.json",
+    "inputs": [
+     {"path":"valuationDate","label":"Day of the calculation","kind":"date"}
+    ],
     "outputs": [
-     {"path":"summary.roundedGrossMinor","label":"Result before costs","kind":"minor_units"},
-     {"path":"summary.roundedCostsMinor","label":"Costs","kind":"minor_units"}
+     {"path":"positionValue.exact","label":"Value of the position at the given prices","kind":"money"},
+     {"path":"rollSchedule.rollDate","label":"Day to move to the next contract","kind":"date"}
     ],
     "origin": {"at":"scope"}
    }
@@ -2996,9 +3006,9 @@
     {"path":"labelHorizonNs","label":"Time ahead for the later price","kind":"duration","unit":"horizon.clocks","words":"horizon1..10^12 ns"}
    ],
    "method": {
-    "give": "You give order book messages in time order, the times at which the book is read, one or more delays, and how far ahead to look at the price.",
+    "give": "You give order book messages in time order, the time until which they are complete, the times at which the book is read, one or more delays, and how far ahead to look at the price.",
     "does": "The calculation rebuilds the order book message by message. After a gap it marks the book as unreliable until a full copy arrives. At each time it uses only messages that were already there after the delay, and it keeps the later price apart.",
-    "get": "You get the balance of buyers and sellers, the weighted price and the later price change for each time and delay, and the error of a simple forecast.",
+    "get": "You get the balance of buyers and sellers, the weighted price and the later price change for each time and delay, and the error of a simple forecast. A later price after the end of the messages is left out.",
     "rules": [
      {"file":"platform/services/quant-engine/RELATIVE-VALUE-TRADING-HANDOFF.md","quote":"Features use only messages with timestamp <= sample − delay: depth imbalance, mid, microprice and spread."},
      {"file":"platform/services/quant-engine/RELATIVE-VALUE-TRADING-HANDOFF.md","quote":"Deterministic L2 replay: duplicates are dropped; out-of-order messages are dropped and mark the book unreliable; a gap marks the book unreliable until a snapshot; crossed books are suppressed."},

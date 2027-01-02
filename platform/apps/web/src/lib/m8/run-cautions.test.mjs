@@ -21,7 +21,7 @@ test("every rule names a field that the version of its model returns, of a kind 
     const { outputSchema } = load(declared + picks[experimentId].version.file);
     for (const [path, text] of rules) {
       const found = schemasAt(outputSchema, path);
-      assert.ok(found.some(node => ["integer", "array"].includes(node.type) || node.properties?.numerator), `${experimentId} ${path}`);
+      assert.ok(found.some(node => ["integer", "array"].includes(node.type) || node.enum?.every(Array.isArray) || node.properties?.numerator), `${experimentId} ${path}`);
       assert.equal(path === "warnings", !text.includes("{n}"), `${experimentId} ${path}`);
       assert.match(text, /\.$/);
     }

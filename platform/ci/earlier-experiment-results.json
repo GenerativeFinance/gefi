@@ -2,11 +2,59 @@
   "comment": "The recorded result of each GF-M protocol version that a corrected producer's plan superseded (#1232). The version stays registered and can be run again; evaluation/tests/test_gfm_protocol_revisions.py runs it and compares.",
   "results": [
     {
+      "experimentId": "GF-M24",
+      "protocolVersion": "v1",
+      "protocolSha256": "1cd846f0530ba75edf738468c27a2c59344b00f2cf9e1b2b3b0088c19d7308f8",
+      "registeredAt": "2026-12-04",
+      "modelVersion": "mbo-1.0.0",
+      "status": "passed"
+    },
+    {
       "experimentId": "GF-M44",
       "protocolVersion": "v1",
       "protocolSha256": "7b450d12e1fb0316d27b1d309410d7901125ca4c70f918ebff67089f18c9cce7",
       "registeredAt": "2026-12-04",
       "modelVersion": "renewable-1.0.0",
+      "status": "passed"
+    },
+    {
+      "experimentId": "GF-M62",
+      "protocolVersion": "v1",
+      "protocolSha256": "1573e3a8c852b038c5844263fcb2febe5c8b9dacb261e9446df5b989c287c1f0",
+      "registeredAt": "2026-12-09",
+      "modelVersion": "fx-triangular-cycle-1.0.0",
+      "status": "passed"
+    },
+    {
+      "experimentId": "GF-M63",
+      "protocolVersion": "v1",
+      "protocolSha256": "1a80a59b82b4ac2d81c331f7a345a2a713e0989e9023bdad1c67f72cb23ea935",
+      "registeredAt": "2026-12-09",
+      "modelVersion": "calendar-spread-1.0.1",
+      "status": "passed"
+    },
+    {
+      "experimentId": "GF-M63",
+      "protocolVersion": "v2",
+      "protocolSha256": "ddc768fe971d18ca9d4617810b393c3e62cd0358fd48d8431ac7a5c2695b7024",
+      "registeredAt": "2027-01-01",
+      "modelVersion": "calendar-spread-1.2.0",
+      "status": "failed"
+    },
+    {
+      "experimentId": "GF-M66",
+      "protocolVersion": "v2",
+      "protocolSha256": "4f637eaafe111492153c482fa9d515f886f3631100324df931646e80e5cb62b7",
+      "registeredAt": "2026-12-23",
+      "modelVersion": "l2-replay-imbalance-hawkes-1.0.0",
+      "status": "passed"
+    },
+    {
+      "experimentId": "GF-M77",
+      "protocolVersion": "v1",
+      "protocolSha256": "0e383d16467f6521920ed2701d158c61c7cf7cfdd670359ecd404dc27f788b45",
+      "registeredAt": "2026-12-04",
+      "modelVersion": "credit-memo-facts-1.0.0",
       "status": "passed"
     }
   ]

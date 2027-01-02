@@ -13341,5 +13341,970 @@
         }
       }
     }
+  },
+  {
+    "id": "fx-triangular-110-2027-01-01",
+    "modelDefinitionId": "model-fx-triangular-arbitrage-scanner",
+    "producer": "gefi_quant.fx_triangular_110.fx_triangular",
+    "fixtureSha256": "aaf312c8a7e7e64457c4781820e6831f8cddd835a6c8ec77fe1d74b9ab157630",
+    "protocolDigest": "d125df4b613d703c13de107e1b65ce17aba35cb0d0e994ad3845a9baa930f270",
+    "population": [
+      "a-price-finer-than-declared",
+      "an-old-quote-is-named-first",
+      "consistent-round-trip",
+      "fees-and-rounding-together",
+      "fees-remove-edge",
+      "four-decimals-keep-the-edge",
+      "mid-inconsistency-not-executable",
+      "no-edge-stays-no-edge",
+      "no-inverse-synthesis",
+      "one-coarse-quote-is-enough",
+      "opportunity-and-size-limit",
+      "partial-fill-residual",
+      "proof-required-blocked",
+      "stale-leg-rejected",
+      "the-other-way-round-pays-the-ask",
+      "the-precision-is-missing",
+      "two-decimals-hide-no-edge",
+      "worst-edge-equal-to-the-minimum",
+      "worst-edge-just-above-the-minimum"
+    ],
+    "metrics": {
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "opportunityCount": {
+        "unit": "count of cycles",
+        "denominator": 8
+      },
+      "staleRejectionCount": {
+        "unit": "count of cycles",
+        "denominator": 2
+      },
+      "roundingRejectionCount": {
+        "unit": "count of cycles",
+        "denominator": 5
+      },
+      "cycles.0.path": {
+        "unit": "list of currency codes",
+        "denominator": 1
+      },
+      "cycles.1.path": {
+        "unit": "list of currency codes",
+        "denominator": 1
+      },
+      "cycles.0.status": {
+        "unit": "cycle status tag",
+        "denominator": 11
+      },
+      "cycles.1.status": {
+        "unit": "cycle status tag",
+        "denominator": 2
+      },
+      "cycles.0.staleQuoteIds": {
+        "unit": "list of quote ids",
+        "denominator": 1
+      },
+      "cycles.0.grossFactorAfterFees.exact": {
+        "unit": "dimensionless exact rational factor",
+        "denominator": 2
+      },
+      "cycles.1.grossFactorAfterFees.exact": {
+        "unit": "dimensionless exact rational factor",
+        "denominator": 2
+      },
+      "cycles.0.netBps.exact": {
+        "unit": "basis points exact rational",
+        "denominator": 5
+      },
+      "cycles.0.leastFavourableNetBps.exact": {
+        "unit": "basis points exact rational",
+        "denominator": 7
+      },
+      "cycles.1.netBps.exact": {
+        "unit": "basis points exact rational",
+        "denominator": 1
+      },
+      "cycles.1.leastFavourableNetBps.exact": {
+        "unit": "basis points exact rational",
+        "denominator": 1
+      },
+      "cycles.0.limitingStartNotional.exact": {
+        "unit": "start currency units exact rational",
+        "denominator": 1
+      },
+      "cycles.0.finalAmount.exact": {
+        "unit": "start currency units exact rational",
+        "denominator": 2
+      },
+      "cycles.0.netPnLStartCurrency.exact": {
+        "unit": "start currency units exact rational",
+        "denominator": 1
+      },
+      "cycles.0.partialFills.0.finalStartCurrencyAmount.exact": {
+        "unit": "start currency units exact rational",
+        "denominator": 1
+      },
+      "cycles.0.partialFills.0.startCurrencyPnLExcludingResidual.exact": {
+        "unit": "start currency units exact rational",
+        "denominator": 1
+      },
+      "cycles.0.partialFills.0.residualInventory.EUR.exact": {
+        "unit": "EUR units exact rational",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "3addf0539d6aa6fa9f980f4ece86219978526021596a8ecba19648f2de54d7bf",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M62",
+      "algorithmVersion": "fx-triangular-cycle-1.1.0",
+      "unitlessOutcomes": {
+        "no-inverse-synthesis": {
+          "errorCode": "NO_SUPPORTED_CYCLE",
+          "field": "quotes"
+        },
+        "a-price-finer-than-declared": {
+          "errorCode": "PRICE_FINER_THAN_DECLARED",
+          "field": "quotes.roundedToDecimals"
+        },
+        "the-precision-is-missing": {
+          "errorCode": "INPUT_FIELDS",
+          "field": "quotes.roundedToDecimals"
+        }
+      }
+    }
+  },
+  {
+    "id": "calendar-spread-120-2027-01-01",
+    "modelDefinitionId": "model-calendar-spread-optimizer",
+    "producer": "gefi_quant.calendar_spread_120.calendar_spread",
+    "fixtureSha256": "35a156763d690a867ed7c36baed07885c42ad1baaff99689a6faa9977757fdc9",
+    "protocolDigest": "8b735bce332105fd89c3cc495f1e5c6309c63a19425cc6f8e79004e86a08b3d8",
+    "population": [
+      "a-leap-day-counts",
+      "a-negative-age-limit",
+      "a-price-as-old-as-the-limit",
+      "a-price-from-later",
+      "a-price-one-day-older-than-the-limit",
+      "continuous-series-rejected",
+      "contract-size-balanced",
+      "contract-size-mismatch",
+      "delivery-overlap",
+      "different-forwards-are-not-compared",
+      "expiry-order",
+      "futures-carry",
+      "only-prices-of-the-same-day",
+      "option-calendar",
+      "option-strike-mismatch",
+      "proof-required-blocked",
+      "seasonal-reversal",
+      "the-price-dates-are-missing",
+      "total-variance-falls",
+      "total-variance-stays-equal"
+    ],
+    "metrics": {
+      "carry.fairSpreadPerUnit": {
+        "unit": "currency per underlying unit",
+        "denominator": 2
+      },
+      "carry.seasonalAdjustmentSpread.exact": {
+        "unit": "currency per underlying unit",
+        "denominator": 1
+      },
+      "modelLegValuesPerUnit.far": {
+        "unit": "currency per underlying unit",
+        "denominator": 2
+      },
+      "modelLegValuesPerUnit.near": {
+        "unit": "currency per underlying unit",
+        "denominator": 2
+      },
+      "spreadPerUnit.exact": {
+        "unit": "currency per underlying unit",
+        "denominator": 3
+      },
+      "carry.impliedCarryRateBetweenExpiries": {
+        "unit": "rate per year",
+        "denominator": 1
+      },
+      "carry.netCarryRate.exact": {
+        "unit": "rate per year",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 9
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 4
+      },
+      "modelPositionValue": {
+        "unit": "currency per spread position",
+        "denominator": 2
+      },
+      "positionValue.exact": {
+        "unit": "currency per spread position",
+        "denominator": 3
+      },
+      "scenarios.0.pnl.exact": {
+        "unit": "currency per spread position",
+        "denominator": 1
+      },
+      "priceFreshness.legs.far": {
+        "unit": "state, date and age in days of a contract price",
+        "denominator": 4
+      },
+      "priceFreshness.legs.near": {
+        "unit": "state, date and age in days of a contract price",
+        "denominator": 3
+      },
+      "priceFreshness.legs.near.status": {
+        "unit": "state, date and age in days of a contract price",
+        "denominator": 1
+      },
+      "priceFreshness.status": {
+        "unit": "state, date and age in days of a contract price",
+        "denominator": 5
+      },
+      "rollSchedule.daysUntilRoll": {
+        "unit": "days",
+        "denominator": 1
+      },
+      "rollSchedule.rollDate": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "sensitivities.spotDeltaCurrencyPerSpotUnit": {
+        "unit": "currency per spot unit",
+        "denominator": 1
+      },
+      "varianceOrder": {
+        "unit": "outcome of the variance comparison, variance per year",
+        "denominator": 4
+      },
+      "warnings": {
+        "unit": "list of warnings",
+        "denominator": 3
+      }
+    },
+    "archivedObservationsSha256": "cad30d6d7c353f7fe3830a66423f76b2f86f08942a72dea0f7f4f24ca8d24cc1",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M63",
+      "algorithmVersion": "calendar-spread-1.2.0",
+      "unitlessOutcomes": {
+        "contract-size-mismatch": {
+          "errorCode": "UNIT_MISMATCH",
+          "field": "quantity*multiplier"
+        },
+        "expiry-order": {
+          "errorCode": "EXPIRY_ORDER",
+          "field": "near/far.expiryDate"
+        },
+        "delivery-overlap": {
+          "errorCode": "DELIVERY_WINDOW_OVERLAP",
+          "field": "deliveryStart/deliveryEnd"
+        },
+        "continuous-series-rejected": {
+          "errorCode": "CONTINUOUS_SERIES_NOT_TRADABLE",
+          "field": "legs.priceBasis"
+        },
+        "option-strike-mismatch": {
+          "errorCode": "CALENDAR_STRIKE_OR_TYPE_MISMATCH",
+          "field": "strike/optionType"
+        },
+        "a-price-from-later": {
+          "errorCode": "PRICE_AFTER_VALUATION",
+          "field": "priceDates.far"
+        },
+        "total-variance-falls": {
+          "errorCode": "TOTAL_VARIANCE_FALLS",
+          "field": "near/far.volatility"
+        },
+        "the-price-dates-are-missing": {
+          "errorCode": "INPUT_FIELDS",
+          "field": "calendar_spread"
+        },
+        "a-negative-age-limit": {
+          "errorCode": "INVALID_INTEGER",
+          "field": "maxPriceAgeDays"
+        }
+      }
+    }
+  },
+  {
+    "id": "credit-memo-facts-110-2027-01-01",
+    "modelDefinitionId": "model-ic-credit-memo-generator",
+    "producer": "gefi_quant.credit_memo_thresholds.credit_memo_thresholds",
+    "fixtureSha256": "16beaddb2e9b88d4483b9684bc5656a5fcd329c9628d527c582fd7e6bfc79211",
+    "protocolDigest": "1f0018771a6d15de400c3a3646ebc4072a94b7989d409eb8f56f7b7bfd22adfb",
+    "population": [
+      "a-forecast-limit-without-a-forecast",
+      "a-limit-with-a-closing-zero",
+      "a-limit-with-twelve-decimals",
+      "contradictory-ebitda",
+      "cover-below-its-limit",
+      "identity-failure",
+      "leverage-breach",
+      "no-covenant",
+      "nondecimal-threshold-rejected",
+      "nonterminating-cover-ratio",
+      "proof-required-blocked",
+      "ratio-equal-to-the-limit",
+      "reference-reconciled-covenants",
+      "restated-basis-rejected",
+      "two-covenants-with-one-fact-name"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "covenants.0.reason": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "covenants.0.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 4
+      },
+      "covenants.1.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "groundingPayload.facts.7.severity": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "reconciliationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 3
+      },
+      "contradictions.0.values": {
+        "unit": "USD minor units of each document",
+        "denominator": 1
+      },
+      "covenants.0.headroom": {
+        "unit": "exact rational ratio",
+        "denominator": 4
+      },
+      "covenants.0.ratio": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "covenants.1.headroom": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "covenants.1.ratio": {
+        "unit": "exact rational ratio",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 3
+      },
+      "groundingPayload.facts.11": {
+        "unit": "fact with its own unit",
+        "denominator": 5
+      },
+      "groundingPayload.facts.11.value": {
+        "unit": "fact with its own unit",
+        "denominator": 3
+      },
+      "groundingPayload.facts.12": {
+        "unit": "fact with its own unit",
+        "denominator": 5
+      },
+      "groundingPayload.facts.2.value": {
+        "unit": "fact with its own unit",
+        "denominator": 1
+      },
+      "groundingPayload.facts.6.value": {
+        "unit": "fact with its own unit",
+        "denominator": 2
+      },
+      "groundingPayload.facts.8.value": {
+        "unit": "fact with its own unit",
+        "denominator": 2
+      },
+      "groundingPayload.facts.9.value": {
+        "unit": "fact with its own unit",
+        "denominator": 1
+      },
+      "groundingPayload.facts.6.id": {
+        "unit": "fact id",
+        "denominator": 1
+      },
+      "identities.0.residualMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "suppliedCovenantDefinitions": {
+        "unit": "supplied covenant text",
+        "denominator": 1
+      },
+      "suppliedCovenantDefinitions.0.threshold": {
+        "unit": "supplied covenant text",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "3d649737a81ef08dff72c9e3a27b6bfa055303f07ebdaf8e743eceb1c8bb5fff",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M77",
+      "algorithmVersion": "credit-memo-facts-1.1.0",
+      "unitlessOutcomes": {
+        "restated-basis-rejected": {
+          "errorCode": "DOCUMENT_BASIS",
+          "field": "audited-fs"
+        },
+        "nondecimal-threshold-rejected": {
+          "errorCode": "INVALID_DECIMAL",
+          "field": "covenant.threshold"
+        },
+        "two-covenants-with-one-fact-name": {
+          "errorCode": "DUPLICATE_SOURCE_IDENTITY",
+          "field": "facts"
+        }
+      }
+    }
+  },
+  {
+    "id": "mbo-dated-vesting-110-2027-01-01",
+    "modelDefinitionId": "model-mbo-model",
+    "producer": "gefi_quant.mbo.mbo_dated_vesting",
+    "fixtureSha256": "58f736a924146c21b68899ff6e7e222c4df24dfe04c18ac282dd29bba099c9af",
+    "protocolDigest": "4a3dafa8fb428583a1d5bb8e738709bc51a4bf06ce3cffb782bef96fddeb323a",
+    "population": [
+      "a-share-beside-the-schedule",
+      "award-before-the-buyout",
+      "award-on-the-day-of-the-exit",
+      "award-on-the-first-day",
+      "awards-that-do-not-add-up",
+      "blocked-entry",
+      "exit-before-the-last-period",
+      "fully-vested-incentive",
+      "half-vested-incentive",
+      "hurdle-neighbour",
+      "insolvent-exit",
+      "management-cash-and-rollover",
+      "no-award",
+      "no-incentive-rollover",
+      "nothing-earned-at-the-exit",
+      "quarterly-awards-in-any-order",
+      "rollover-unreconciled",
+      "two-awards-on-one-day",
+      "unsupported-allocation-policy"
+    ],
+    "metrics": {
+      "cashSellerConsiderationMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "exactPayoutsMinor.managementIncentive": {
+        "unit": "USD minor units",
+        "denominator": 5
+      },
+      "exactPayoutsMinor.sponsor": {
+        "unit": "USD minor units",
+        "denominator": 2
+      },
+      "newCashEquityMinor": {
+        "unit": "USD minor units",
+        "denominator": 2
+      },
+      "noncashRolloverMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "payoutResidualMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "returnMetrics.management.economicInvestmentIncludingRolloverMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "stakeholderPayouts": {
+        "unit": "USD minor units",
+        "denominator": 10
+      },
+      "commonOwnership.management": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "commonOwnership.sponsor": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "effectiveManagementProceedsShare": {
+        "unit": "exact rational ratio",
+        "denominator": 2
+      },
+      "returnMetrics.management.moic": {
+        "unit": "exact rational ratio",
+        "denominator": 2
+      },
+      "returnMetrics.sponsor.moic": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 7
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 7
+      },
+      "vestedPpm": {
+        "unit": "parts per million",
+        "denominator": 5
+      },
+      "vestingAsOfDate": {
+        "unit": "date",
+        "denominator": 2
+      },
+      "vestingSchedule.0.vestDate": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "vestingSchedule": {
+        "unit": "dated awards",
+        "denominator": 1
+      },
+      "vestingSchedule.3": {
+        "unit": "dated awards",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "27cea5959f4d1abd75cf0036f30249d47bcad2bb07ab51d482a5e731aa740ca5",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M24",
+      "algorithmVersion": "mbo-1.1.0",
+      "unitlessOutcomes": {
+        "rollover-unreconciled": {
+          "errorCode": "MBO_EQUITY_RECONCILIATION",
+          "field": "transaction"
+        },
+        "unsupported-allocation-policy": {
+          "errorCode": "MBO_POLICY",
+          "field": "allocationPolicy"
+        },
+        "awards-that-do-not-add-up": {
+          "errorCode": "MBO_VESTING_TOTAL",
+          "field": "vestingSchedule"
+        },
+        "award-before-the-buyout": {
+          "errorCode": "MBO_VESTING_DATE",
+          "field": "vestDate"
+        },
+        "two-awards-on-one-day": {
+          "errorCode": "MBO_VESTING_DATE",
+          "field": "vestDate"
+        },
+        "no-award": {
+          "errorCode": "MBO_VESTING_SCHEDULE",
+          "field": "vestingSchedule"
+        },
+        "a-share-beside-the-schedule": {
+          "errorCode": "INPUT_FIELDS",
+          "field": "mbo"
+        }
+      }
+    }
+  },
+  {
+    "id": "l2-replay-exact-clock-100-2027-01-01",
+    "modelDefinitionId": "model-hft-signal-research-engine",
+    "producer": "gefi_quant.hft_exact_clock.hft_exact_clock",
+    "fixtureSha256": "2cfc604443cc5534c95388ca3c16e7351941a0089587d377f1529f0abfad2807",
+    "protocolDigest": "e6e9bceee15d93e087292d8b43e56dd7591b12d164a451d722dc54eda7af1174",
+    "population": [
+      "book-not-reliable-at-the-label",
+      "causal-features-and-labels",
+      "crossed-book-suppressed",
+      "duplicate-dropped",
+      "gap-then-out-of-order",
+      "message-after-the-records",
+      "no-end-of-the-records",
+      "only-one-of-two-labels-is-known",
+      "proof-required-blocked",
+      "records-end-at-the-label",
+      "records-end-just-before-the-label",
+      "sample-after-the-records",
+      "snapshot-recovery",
+      "time-given-as-a-number",
+      "time-with-a-leading-zero",
+      "times-too-long-for-a-number"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 5
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "signalByDelay.0.samples.0.labelStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 3
+      },
+      "signalByDelay.0.samples.0.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 5
+      },
+      "signalByDelay.0.samples.1.labelStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "dataCoverageEndNs": {
+        "unit": "nanoseconds as text",
+        "denominator": 1
+      },
+      "signalByDelay.0.samples.0.observationCutoffNs": {
+        "unit": "nanoseconds as text",
+        "denominator": 1
+      },
+      "signalByDelay.0.samples.0.sampleTimeNs": {
+        "unit": "nanoseconds as text",
+        "denominator": 1
+      },
+      "signalByDelay.1.samples.0.observationCutoffNs": {
+        "unit": "nanoseconds as text",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 5
+      },
+      "replayDiagnostics.duplicates": {
+        "unit": "messages",
+        "denominator": 1
+      },
+      "replayDiagnostics.gaps": {
+        "unit": "messages",
+        "denominator": 1
+      },
+      "replayDiagnostics.missingMessages": {
+        "unit": "messages",
+        "denominator": 2
+      },
+      "replayDiagnostics.outOfOrder": {
+        "unit": "messages",
+        "denominator": 1
+      },
+      "signalByDelay.0.emittedCount": {
+        "unit": "samples",
+        "denominator": 2
+      },
+      "signalByDelay.0.labelledCount": {
+        "unit": "samples",
+        "denominator": 3
+      },
+      "signalByDelay.0.meanSquaredError": {
+        "unit": "exact rational currency squared",
+        "denominator": 1
+      },
+      "signalByDelay.0.meanSquaredError.exact": {
+        "unit": "exact rational currency squared",
+        "denominator": 2
+      },
+      "signalByDelay.0.zeroForecastMeanSquaredError": {
+        "unit": "exact rational currency squared",
+        "denominator": 1
+      },
+      "signalByDelay.0.zeroForecastMeanSquaredError.exact": {
+        "unit": "exact rational currency squared",
+        "denominator": 1
+      },
+      "signalByDelay.1.meanSquaredError.exact": {
+        "unit": "exact rational currency squared",
+        "denominator": 1
+      },
+      "signalByDelay.1.zeroForecastMeanSquaredError.exact": {
+        "unit": "exact rational currency squared",
+        "denominator": 1
+      },
+      "signalByDelay.0.samples.0.imbalance.exact": {
+        "unit": "exact rational imbalance",
+        "denominator": 5
+      },
+      "signalByDelay.1.samples.0.imbalance.exact": {
+        "unit": "exact rational imbalance",
+        "denominator": 1
+      },
+      "signalByDelay.0.samples.0.label": {
+        "unit": "exact rational currency per unit",
+        "denominator": 2
+      },
+      "signalByDelay.0.samples.0.label.midChange.exact": {
+        "unit": "exact rational currency per unit",
+        "denominator": 3
+      },
+      "signalByDelay.0.samples.0.microprice.exact": {
+        "unit": "exact rational currency per unit",
+        "denominator": 1
+      },
+      "signalByDelay.0.samples.0.mid.exact": {
+        "unit": "exact rational currency per unit",
+        "denominator": 1
+      },
+      "signalByDelay.1.samples.0.label.midChange.exact": {
+        "unit": "exact rational currency per unit",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "c5e82a15a04f7c186aacd5595ac174a540667d3dbd5bb056aab3c561be66c4c7",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M66",
+      "algorithmVersion": "l2-replay-exact-clock-1.0.0",
+      "unitlessOutcomes": {
+        "time-given-as-a-number": {
+          "errorCode": "EXACT_CLOCK_STRING",
+          "field": "labelHorizonNs"
+        },
+        "time-with-a-leading-zero": {
+          "errorCode": "EXACT_CLOCK_STRING",
+          "field": "sampleTimesNs"
+        },
+        "sample-after-the-records": {
+          "errorCode": "CLOCK_RANGE",
+          "field": "sampleTimesNs"
+        },
+        "message-after-the-records": {
+          "errorCode": "CLOCK_RANGE",
+          "field": "messages.timestampNs"
+        },
+        "no-end-of-the-records": {
+          "errorCode": "INPUT_FIELDS",
+          "field": "hft_exact_clock"
+        }
+      }
+    }
+  },
+  {
+    "id": "calendar-spread-130-2027-01-01",
+    "modelDefinitionId": "model-calendar-spread-optimizer",
+    "producer": "gefi_quant.calendar_spread_130.calendar_spread",
+    "fixtureSha256": "f5fd2bf1bebc66ca29e98b51d8ea8c3c791c3d89fab2c415239971989e2af9c0",
+    "protocolDigest": "e9460798b4efbdcb668da3334f7e81c9c91bcf989237acf1ee7175ee246aff6e",
+    "population": [
+      "a-leap-day-counts",
+      "a-low-volatility",
+      "a-negative-age-limit",
+      "a-price-as-old-as-the-limit",
+      "a-price-from-later",
+      "a-price-one-day-older-than-the-limit",
+      "a-volatility-below-the-old-step",
+      "continuous-series-rejected",
+      "contract-size-balanced",
+      "contract-size-mismatch",
+      "delivery-overlap",
+      "different-forwards-are-not-compared",
+      "expiry-order",
+      "far-from-the-strike",
+      "futures-carry",
+      "only-prices-of-the-same-day",
+      "option-calendar",
+      "option-strike-mismatch",
+      "proof-required-blocked",
+      "puts-away-from-the-strike",
+      "seasonal-reversal",
+      "the-price-dates-are-missing",
+      "total-variance-falls",
+      "total-variance-stays-equal"
+    ],
+    "metrics": {
+      "carry.fairSpreadPerUnit": {
+        "unit": "currency per underlying unit",
+        "denominator": 2
+      },
+      "carry.seasonalAdjustmentSpread.exact": {
+        "unit": "currency per underlying unit",
+        "denominator": 1
+      },
+      "modelLegValuesPerUnit.far": {
+        "unit": "currency per underlying unit",
+        "denominator": 2
+      },
+      "modelLegValuesPerUnit.near": {
+        "unit": "currency per underlying unit",
+        "denominator": 2
+      },
+      "spreadPerUnit.exact": {
+        "unit": "currency per underlying unit",
+        "denominator": 3
+      },
+      "varianceOrder.status": {
+        "unit": "currency per underlying unit",
+        "denominator": 1
+      },
+      "carry.impliedCarryRateBetweenExpiries": {
+        "unit": "rate per year",
+        "denominator": 1
+      },
+      "carry.netCarryRate.exact": {
+        "unit": "rate per year",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 9
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 4
+      },
+      "modelPositionValue": {
+        "unit": "currency per spread position",
+        "denominator": 2
+      },
+      "positionValue.exact": {
+        "unit": "currency per spread position",
+        "denominator": 3
+      },
+      "scenarios.0.pnl.exact": {
+        "unit": "currency per spread position",
+        "denominator": 1
+      },
+      "priceFreshness.legs.far": {
+        "unit": "state, date and age in days of a contract price",
+        "denominator": 4
+      },
+      "priceFreshness.legs.near": {
+        "unit": "state, date and age in days of a contract price",
+        "denominator": 3
+      },
+      "priceFreshness.legs.near.status": {
+        "unit": "state, date and age in days of a contract price",
+        "denominator": 1
+      },
+      "priceFreshness.status": {
+        "unit": "state, date and age in days of a contract price",
+        "denominator": 5
+      },
+      "rollSchedule.daysUntilRoll": {
+        "unit": "days",
+        "denominator": 1
+      },
+      "rollSchedule.rollDate": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "sensitivities.deltaPerUnitRelativeForward": {
+        "unit": "currency per spread position for a relative move of the forward",
+        "denominator": 5
+      },
+      "sensitivities.method": {
+        "unit": "name of the method",
+        "denominator": 1
+      },
+      "sensitivities.spotDeltaCurrencyPerSpotUnit": {
+        "unit": "currency per spot unit",
+        "denominator": 1
+      },
+      "sensitivities.vegaPerVolPoint": {
+        "unit": "currency per spread position for one point of volatility",
+        "denominator": 5
+      },
+      "varianceOrder": {
+        "unit": "outcome of the variance comparison, variance per year",
+        "denominator": 4
+      },
+      "warnings": {
+        "unit": "list of warnings",
+        "denominator": 3
+      }
+    },
+    "archivedObservationsSha256": "e9207d61212bbcd8de2a16a02dc81dcf9f7d2cba5223ea0113cd12b9ecfa9dee",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M63",
+      "algorithmVersion": "calendar-spread-1.3.0",
+      "unitlessOutcomes": {
+        "contract-size-mismatch": {
+          "errorCode": "UNIT_MISMATCH",
+          "field": "quantity*multiplier"
+        },
+        "expiry-order": {
+          "errorCode": "EXPIRY_ORDER",
+          "field": "near/far.expiryDate"
+        },
+        "delivery-overlap": {
+          "errorCode": "DELIVERY_WINDOW_OVERLAP",
+          "field": "deliveryStart/deliveryEnd"
+        },
+        "continuous-series-rejected": {
+          "errorCode": "CONTINUOUS_SERIES_NOT_TRADABLE",
+          "field": "legs.priceBasis"
+        },
+        "option-strike-mismatch": {
+          "errorCode": "CALENDAR_STRIKE_OR_TYPE_MISMATCH",
+          "field": "strike/optionType"
+        },
+        "a-price-from-later": {
+          "errorCode": "PRICE_AFTER_VALUATION",
+          "field": "priceDates.far"
+        },
+        "total-variance-falls": {
+          "errorCode": "TOTAL_VARIANCE_FALLS",
+          "field": "near/far.volatility"
+        },
+        "the-price-dates-are-missing": {
+          "errorCode": "INPUT_FIELDS",
+          "field": "calendar_spread"
+        },
+        "a-negative-age-limit": {
+          "errorCode": "INVALID_INTEGER",
+          "field": "maxPriceAgeDays"
+        }
+      }
+    }
   }
 ]

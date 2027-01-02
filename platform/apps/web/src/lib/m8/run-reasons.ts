@@ -1,5 +1,10 @@
 /** Why a stored model run gives no complete result, in sentences (#1542). The keys are the reasons that the service stores with the run. */
 export const RESULT_REASONS: Readonly<Record<string, string>> = {
+  accounts_cannot_be_reconciled: "At least one sum could not be checked, because a figure is missing or two documents give it differently. The result names the figure.",
+  blocked_entry_funding: "The money that comes in does not equal the price and the costs at the start, so there is no result. Change the loans or the investment.",
+  blocked_debt_funding: "The company cannot pay its loans before the exit, so there is no result.",
+  no_sample_has_a_reliable_book: "At no sample time could the order book be trusted: a message was missing, or the prices contradicted each other. So there is no signal.",
+  every_round_trip_has_an_old_price: "Every round trip uses at least one price that is older than your limit, so none was judged. The result names the old prices.",
   no_company_could_be_ranked: "No company had what one of the two screens needs, so neither made a ranking. The result names the reason for each company.",
   no_portfolio_was_formed: "No group had names on both sides, so nothing was bought or sold. The result is zero for that reason only.",
   abstained_insufficient_data: "No day of a test period has a signal that can be scored. The result shows the period, without a score.",

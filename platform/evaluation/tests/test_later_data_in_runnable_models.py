@@ -85,7 +85,9 @@ DATED = [
     change('signal', 'strategy-joint-lots-1.0.0', lambda c: c['construction']['signals'][1], {'score': '3'}, 'asOf', ('2040-01-02', '2040-01-03'), 'refused:LOOK_AHEAD'),
     change('risk numbers', 'strategy-joint-lots-1.0.0', lambda c: c['covarianceModel'], {'covariance': [['0.05', '0'], ['0', '0.04']]}, 'asOf', ('2040-01-02', '2040-01-03'), 'refused:LOOK_AHEAD'),
     change('risk numbers', 'portfolio-optimiser-1.0.0', lambda c: c['market'], {'expectedReturns': ['0.03', '0.01', '0.012']}, 'covarianceAsOfDate', YEAR_END, 'refused:FUTURE_COVARIANCE'),
-    change('risk numbers', 'risk-parity-1.0.1', lambda c: c['market'], {'covariance': [['0.05', '0', '0.004'], ['0', '0.01', '0'], ['0.004', '0', '0.01']]}, 'covarianceAsOfDate', YEAR_END, 'refused:FUTURE_COVARIANCE')]
+    change('risk numbers', 'risk-parity-1.0.1', lambda c: c['market'], {'covariance': [['0.05', '0', '0.004'], ['0', '0.01', '0'], ['0.004', '0', '0.01']]}, 'covarianceAsOfDate', YEAR_END, 'refused:FUTURE_COVARIANCE'),
+    change('price', 'fx-triangular-cycle-1.1.0', lambda c: c['quotes'][0], {'ask': '1.3'}, 'timestampMs', (1100, 1101), 'refused:QUOTE_AFTER_AS_OF'),
+    change('price date', 'calendar-spread-1.3.0', lambda c: c['priceDates'], {}, 'near', ('2027-01-01', '2027-01-02'), 'refused:PRICE_AFTER_VALUATION')]
 
 # tag: (change the last observation, what was decided before it)
 PATHS = {
@@ -99,15 +101,17 @@ PATHS = {
                                        c['securities'][0]['closes'].append({'date': '2099-12-31', 'priceMinor': '1'}), c['securities'][0]['corporateActions'].append({'effectiveDate': '2099-12-31', 'splitRatio': '3'})),
                             lambda o: [o['screens'], [{**s, 'filingsIgnoredPublishedAfterAsOf': None} for s in o['securities']]]),
     'paper-book-execution-1.0.0': (lambda c: c['book'][-1].update(marketVolume=2), lambda o: [[run['schedules'][name]['buckets'][:-1] for name in sorted(run['schedules'])] for run in o['runs']]),
+    # The label of a sample is the later price on purpose, so it may change.
+    'l2-replay-exact-clock-1.0.0': (lambda c: c['messages'][-1].update(size=5), lambda o: [{k: v for k, v in row['samples'][0].items() if k != 'label'} for row in o['signalByDelay']]),
     'avellaneda-stoikov-replay-1.0.0': (lambda c: c['events'][-1].update(price='101'), lambda o: [[one['fills'], one['quotes'][:4]] for one in o['variants']])}
 
 PLAN = 'its dates are the plan or the deal that is calculated; nothing is observed'
 UNDATED = 'no input carries the time at which it became known'
 NO_CUTOFF = {
     **dict.fromkeys(['accretion-dilution-1.0.0', 'capital-budgeting-1.0.1', 'carve-out-1.0.0', 'debt-1.0.0', 'follow-on-1.0.0', 'fund-cash-model-1.0.0', 'growth-equity-1.0.0', 'infrastructure-1.0.0', 'ipo-1.0.0', 'lbo-1.0.0', 'lease-buy-1.0.0',
-                     'liquidation-1.0.0', 'liquidity-stress-1.0.0', 'lp-treasury-1.0.0', 'merger-1.0.0', 'mortgage-hazard-1.1.0', 'project-finance-1.0.0', 'purchase-allocation-1.0.0', 're-development-1.0.0', 're-underwriting-1.0.0', 'real-options-1.0.0',
+                     'liquidation-1.0.0', 'liquidity-stress-1.0.0', 'lp-treasury-1.0.0', 'mbo-1.1.0', 'merger-1.0.0', 'mortgage-hazard-1.1.0', 'project-finance-1.0.0', 'purchase-allocation-1.0.0', 're-development-1.0.0', 're-underwriting-1.0.0', 'real-options-1.0.0',
                      'recapitalization-1.0.0', 'renewable-1.1.0', 'securitization-1.2.0', 'spin-off-1.0.0', 'vc-valuation-1.0.0', 'waterfall-1.0.0', 'working-capital-1.0.0'], PLAN),
-    **dict.fromkeys(['irrbb-1.0.0', 'quote-iv-black76-1.0.0'], UNDATED),
+    **dict.fromkeys(['credit-memo-facts-1.1.0', 'irrbb-1.0.0', 'quote-iv-black76-1.0.0'], UNDATED),
     'fixed-income-arb-1.0.1': 'its later prices are supplied what-if paths, one result for each'}
 
 

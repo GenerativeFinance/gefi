@@ -117,6 +117,13 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "9979b05fcad8e85fec5757a17af4155f7a37947250c76a47e56c221313c43efa",
     dependencies: ["cap_table", "debt", "discounting", "purchase_allocation"],
   },
+  "mbo-1_1_0": {
+    // The declaration leaves out cap_table, which fund_performance and waterfall import.
+    sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
+    definitionId: "model-mbo-model", module: "mbo", entry: "mbo_dated_vesting", tag: "mbo-1.1.0",
+    declarationDigest: "ff7739a33a3e83b1e30c5856a25d3ece45b09c9e8d944b6b7b675ad35c4a14d8",
+    dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "lbo", "sparse_dated_returns", "waterfall"],
+  },
   "accretion-dilution-1_0_0": {
     sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-accretion-dilution", module: "accretion_dilution", tag: "accretion-dilution-1.0.0",
@@ -128,6 +135,30 @@ const catalogue: Record<string, CatalogueSpec> = {
     definitionId: "model-lbo-model", module: "lbo", tag: "lbo-1.0.0",
     declarationDigest: "c75fdd4afb2606592fbc2e5b3e1e2aa9cfb23c62a2776b095537ced72b30c4f0",
     dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "sparse_dated_returns"],
+  },
+  "credit-memo-facts-1_1_0": {
+    sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
+    definitionId: "model-ic-credit-memo-generator", module: "credit_memo_thresholds", entry: "credit_memo_thresholds", tag: "credit-memo-facts-1.1.0",
+    declarationDigest: "9d4bfe4f96e48262f6f2ed09d74753497542663ef7a8c8a1738e174d0a2ff610",
+    dependencies: ["credit_memo_facts", "grounding", "reference_common"],
+  },
+  "l2-replay-exact-clock-1_0_0": {
+    sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
+    definitionId: "model-hft-signal-research-engine", module: "hft_exact_clock", entry: "hft_exact_clock", tag: "l2-replay-exact-clock-1.0.0",
+    declarationDigest: "aea6b4d8de817a49bfded81655eee00dbe089f08db94dba830edd1999d5c08a1",
+    dependencies: ["hft_signal", "reference_common"],
+  },
+  "calendar-spread-1_3_0": {
+    sourceRevision: "87785e5ade59f88a373a4b7399507356cc8c4214",
+    definitionId: "model-calendar-spread-optimizer", module: "calendar_spread_130", entry: "calendar_spread", tag: "calendar-spread-1.3.0",
+    declarationDigest: "7305f9ef116890c6e4c8a1a1ffde2f67058d0ef809848ec2eeff546bfa09d223",
+    dependencies: ["calendar_spread", "calendar_spread_110", "calendar_spread_120", "quote_iv", "reference_common"],
+  },
+  "fx-triangular-cycle-1_1_0": {
+    sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
+    definitionId: "model-fx-triangular-arbitrage-scanner", module: "fx_triangular_110", entry: "fx_triangular", tag: "fx-triangular-cycle-1.1.0",
+    declarationDigest: "9cc356296012f58d8f202a38978920e979146e26e384d1a236d538f3fac04103",
+    dependencies: ["fx_triangular", "reference_common"],
   },
   "merger-arbitrage-spread-1_0_0": {
     // GF-M61 and GF-M65: research on supplied prices and events. Neither sends an order or reads a market.
@@ -498,6 +529,17 @@ const moduleHashes: Record<string, string> = {
   value_low_vol: "d160bed7f965b6b24b6690eef640c1ab7b7624b1423659f46413f07f69b6f481",
   value_low_vol_120: "e1a2444794e4d5172d22061d18a7ffbaf149b04397687e5bd2390148398939e6",
   renewable: "fa0122a9386f1b8b2608d6edb11d89723873a4100a34202c58e0dc94bc298693",
+  fx_triangular: "26385de604564d02c7e6cec439b8e0f303212dee39d46ebaa1a35599a2883abf",
+  fx_triangular_110: "12276521cffd3d656ff7a18cf376ff15841072c8505cc52ac57e2cdd2bb6486f",
+  calendar_spread: "2325882ed398025f6a9e715f306eaae514e9232b070bc38bd0a93c5fe18277e6",
+  calendar_spread_110: "03dde404423403878f3d41a2339d2754b5c4cc0f8bbe20d47c9301cd6fe10abb",
+  calendar_spread_120: "e5632bbd86c3a96ed44b85676ff3fc6386b512d9571e82d5d3f212c1d6f0c54a",
+  calendar_spread_130: "179fd937936d3cab9450f3245f709ea3139bf67deff800cfd16a118511829d75",
+  credit_memo_facts: "0f7f2e50f343c3b0a83a7c08accf400e7373a244b815752606c7f01b8583f493",
+  credit_memo_thresholds: "0de345ac738b4302e9c8bf73318efd29b47730396e238dfaf2dc28ba62b52653",
+  mbo: "62b50707d12ff08b6b6d11407c164c32c81115e97640df8e8fb6f05733739180",
+  hft_signal: "718c276b9211d5395e4f3bc4593ba554bbe835468edec944a5b1c40ff914aa8e",
+  hft_exact_clock: "80dbbfafdcea36074ada344e3d34b07951e535af5794634a918d39b23808786b",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

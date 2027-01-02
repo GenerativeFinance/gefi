@@ -90,16 +90,17 @@ const REVISED = {
   "GF-M92": "3195c02f6bdca8e7a9858655b90ce948acc785f0365539d4bff115262c4747ce",
 };
 /** Their newest version measures a corrected engine, in a plan of its own (#1232). */
-const CORRECTED = ["GF-M44"];
+const CORRECTED = ["GF-M24", "GF-M44", "GF-M62", "GF-M63", "GF-M66", "GF-M77"];
 const registered = new URL("../../evaluation/gfm_protocols", import.meta.url).pathname;
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 type Document = Record<string, any>;
 const newest = (id: string) => id === "GF-M88" ? "v3" : "v2";
 
 test("each later version executes v1's population, criteria and measures, from v1 bytes that did not change", () => {
-  assert.deepEqual(protocols.filter(p => p.protocol.version !== "v1").map(p => p.protocol.experimentId), [...Object.keys(REVISED), ...CORRECTED].sort());
+  assert.deepEqual(protocols.filter(p => p.protocol.version !== "v1").map(p => p.protocol.experimentId), [...new Set([...Object.keys(REVISED), ...CORRECTED])].sort());
   for (const [id, digest] of Object.entries(REVISED)) {
-    const versions = protocolVersions<Document>(registered, id);
+    // A corrected engine has the version after those that execute what v1 does.
+    const all = protocolVersions<Document>(registered, id), versions = CORRECTED.includes(id) ? all.slice(0, -1) : all;
     assert.deepEqual(versions.map(v => v.protocol.version), id === "GF-M88" ? ["v1", "v2", "v3"] : ["v1", "v2"], id);
     const v1 = versions[0];
     for (const v2 of versions.slice(1)) {

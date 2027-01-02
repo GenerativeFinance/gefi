@@ -5,13 +5,13 @@
  "name": "FX Triangular Arbitrage Scanner",
  "version": {
   "state": "described",
-  "version": "fx-triangular-cycle-1.0.0",
-  "file": "fx-triangular-cycle-1.0.0.json",
+  "version": "fx-triangular-cycle-1.1.0",
+  "file": "fx-triangular-cycle-1.1.0.json",
   "source": 1,
   "chosenBy": "admitted",
   "reason": "When this record was built, this was the version whose experiment result is admitted.",
-  "others": [{"file":"fx-triangular-cycle-1.1.0.json","example":"fx-triangular-cycle-1.1.0-example.json"}],
-  "calculation": {"path":"platform/services/quant-engine/gefi_quant/fx_triangular.py","entry":"gefi_quant.fx_triangular.fx_triangular"}
+  "others": [{"file":"fx-triangular-cycle-1.0.0.json","example":"fx-triangular-cycle-1.0.0-example.json"}],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/fx_triangular_110.py","entry":"gefi_quant.fx_triangular_110.fx_triangular"}
  },
  "decision": {"text":"Take the quoting precision; refuse an edge that rounding could explain","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":"fx-triangular-cycle-1.1.0"},
  "question": {"state":"absent","sentence":"No research question is recorded for this model yet."},
@@ -19,10 +19,11 @@
   "state": "declared",
   "main": [
    {"path":"cycles[].finalAmount","label":"Amount after the three exchanges","kind":"money","unit":{"text":"Exact unrounded currency-unit Fractions","place":"units.amounts"}},
-   {"path":"cycles[].netBps","label":"Gain or loss of the round trip","kind":"basis_points","unit":{"text":"Strict netBps > minNetBps after fees","place":"units.threshold"}},
+   {"path":"cycles[].netBps","label":"Gain or loss of the round trip","kind":"basis_points","unit":{"text":"Strict netBps > minNetBps after fees, both as displayed and at the least favourable unrounded prices","place":"units.threshold"}},
+   {"path":"cycles[].leastFavourableNetBps","label":"Gain or loss at the worst prices that rounding hides","kind":"basis_points","unit":{"text":"Strict netBps > minNetBps after fees, both as displayed and at the least favourable unrounded prices","place":"units.threshold"}},
    {"path":"opportunityCount","label":"Round trips above your limit","kind":"count","unit":{"text":"Count","place":"outputSchema.oneOf[1].required[14]"}}
   ],
-  "all": {"cycles":"array","opportunityCount":"integer","staleRejectionCount":"integer","startCurrency":"string"},
+  "all": {"cycles":"array","opportunityCount":"integer","roundingRejectionCount":"integer","staleRejectionCount":"integer","startCurrency":"string"},
   "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","amountUnit","artifactType","artifactVersion","executionStatus","input","limitations","netBpsUnit","permittedUse"],
   "source": 1
  },
@@ -31,7 +32,7 @@
   "main": [
    {"path":"quotes","label":"Prices to buy and sell for each currency pair","kind":"rows","unit":null},
    {"path":"startAmount","label":"Amount at the start","kind":"money","unit":{"text":"Exact unrounded currency-unit Fractions","place":"units.amounts"}},
-   {"path":"minNetBps","label":"Smallest gain that counts","kind":"basis_points","unit":{"text":"Strict netBps > minNetBps after fees","place":"units.threshold"}},
+   {"path":"minNetBps","label":"Smallest gain that counts","kind":"basis_points","unit":{"text":"Strict netBps > minNetBps after fees, both as displayed and at the least favourable unrounded prices","place":"units.threshold"}},
    {"path":"maxQuoteAgeMs","label":"Oldest price that is accepted","kind":"duration","unit":{"text":"Caller asOfTimestampMs,quote timestamp and declared latency in milliseconds","place":"horizon.quoteClock"}},
    {"path":"latencyMs","label":"Delay before the exchange","kind":"duration","unit":{"text":"declared latency in milliseconds","place":"horizon.quoteClock"}}
   ],
@@ -46,18 +47,20 @@
    {"text":"Sell base at bid or buy base at ask. Each feeBps is charged on output. No missing pair is synthesized.","source":1,"place":"units.conversion"},
    {"text":"Start-currency cash only, excludes ALL residual inventory; not total trade PnL, loss, or portfolio value.","source":1,"place":"units.partialPnl"},
    {"text":"Full-cycle final amount minus simulated clipped start notional in start currency; requested but unused funds are separate.","source":1,"place":"units.pnl"},
+   {"text":"roundedToDecimals is the number of decimals bid and ask were rounded to; null means the displayed price is the price that trades.","source":1,"place":"units.precision"},
    {"text":"Bid/ask in quote currency per base currency. Both displayed sizes in base currency units.","source":1,"place":"units.quotes"},
-   {"text":"Strict netBps > minNetBps after fees, with positive displayed size and fresh quotes. Negative thresholds are permitted research inputs, not a profitability promise.","source":1,"place":"units.threshold"}
+   {"text":"Strict netBps > minNetBps after fees, both as displayed and at the least favourable unrounded prices, with positive displayed size and fresh quotes. Negative thresholds are permitted research inputs, not a profitability promise.","source":1,"place":"units.threshold"}
   ]
  },
  "method": {
   "state": "recorded",
-  "give": "You give prices to buy and to sell for each currency pair, with their sizes, fees and times, the starting amount, and the smallest gain that counts.",
-  "does": "The calculation follows every round trip through three currencies. It sells at the lower price, buys at the higher price, and takes off the fee at each step. The smallest size on the way limits the amount. Old prices are refused.",
+  "give": "You give prices to buy and to sell for each currency pair, with their sizes, fees and times, the number of decimals to which each price was rounded, the starting amount, and the smallest gain that counts.",
+  "does": "The calculation follows every round trip through three currencies. It sells at the lower price, buys at the higher price, and takes off the fee at each step. The smallest size on the way limits the amount. Old prices are refused, and so is a gain that exists only because prices were rounded.",
   "get": "You get the final amount and the gain or loss of each round trip, the largest amount that fits, and the result if one step fills only in part. Nothing is traded.",
   "rules": [
    {"text":"Sell base at bid or buy base at ask. Each feeBps is charged on output. No missing pair is synthesized.","source":1,"place":"units.conversion"},
-   {"text":"Full-cycle final amount minus simulated clipped start notional in start currency; requested but unused funds are separate.","source":1,"place":"units.pnl"}
+   {"text":"Full-cycle final amount minus simulated clipped start notional in start currency; requested but unused funds are separate.","source":1,"place":"units.pnl"},
+   {"text":"roundedToDecimals is the number of decimals bid and ask were rounded to; null means the displayed price is the price that trades.","source":1,"place":"units.precision"}
   ]
  },
  "example": {
@@ -76,12 +79,13 @@
   "outputs": [
    {"field":0,"place":"cycles[0].finalAmount.exact","value":"608"},
    {"field":1,"place":"cycles[0].netBps.exact","value":"400/3"},
-   {"field":2,"place":"opportunityCount","value":"1"},
+   {"field":2,"place":"cycles[0].leastFavourableNetBps.exact","value":"6332801/48002"},
+   {"field":3,"place":"opportunityCount","value":"1"},
    {"label":"The round trip","kind":"text","place":"cycles[0].path","values":["USD","EUR","GBP","USD"]},
    {"label":"Amount that is exchanged, limited by the sizes on offer","kind":"money","place":"cycles[0].executedStartNotional.exact","value":"600"}
   ],
-  "version": {"state":"recorded","text":"fx-triangular-cycle-1.0.0","source":2,"place":"output.modelVersion"},
-  "origin": {"state":"recorded","text":"Observed public synthetic interface example, not independent oracle, authorized run or executable quote.","source":2,"place":"scope","madeUp":true},
+  "version": {"state":"recorded","text":"fx-triangular-cycle-1.1.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed fx-triangular-cycle-1.1.0 output on the authored synthetic fx-triangular-cycle-1.0.0 example input. Not an independent oracle.","source":2,"place":"scope","madeUp":true},
   "working": []
  },
  "period": {
@@ -115,28 +119,25 @@
    {"text":"research_simulation_only","source":2,"place":"output.permittedUse"}
   ]
  },
- "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
- "otherProhibitedUse": [
-  {
-   "versions": ["fx-triangular-cycle-1.1.0"],
-   "items": [{"text":"Investment advice, order placement, live trading or a claim of future returns.","source":3,"place":"prohibitedUses[0]"}]
-  }
- ],
+ "prohibitedUse": {"state":"recorded","items":[{"text":"Investment advice, order placement, live trading or a claim of future returns.","source":1,"place":"prohibitedUses[0]"}]},
  "limits": {
   "state": "recorded",
   "items": [
-   {"text":"Source identity and clocks are caller-declared; no synchronized/executable multi-venue quotes or actual latency/fill evidence.","source":1,"place":"limitations[0]"},
-   {"text":"Top-of-book only; existing fx_depth_ladder is a separate producer and not silently represented by this declaration.","source":1,"place":"limitations[1]"},
-   {"text":"Partial scenarios are ordered rows; legacy producer does not enforce unique partial-scenario IDs. Consumers must preserve order, not collapse into an ID map.","source":1,"place":"limitations[2]"},
-   {"text":"A positive supplied-price cycle is not proof of simultaneous execution, profitability or complete-workload privacy/proof.","source":1,"place":"limitations[3]"},
-   {"text":"Full GF-M62 empirical experiment remains not_run; no API activation, durable result admission or UI availability is created.","source":1,"place":"limitations[4]"}
+   {"text":"fx-triangular-cycle-1.1.0 refuses an edge that rounding of the quotes could explain. The caller declares the precision; a price finer than declared is refused. Everything else is 1.0.0.","source":1,"place":"limitations[0]"},
+   {"text":"Source identity and clocks are caller-declared; no synchronized/executable multi-venue quotes or actual latency/fill evidence.","source":1,"place":"limitations[1]"},
+   {"text":"Top-of-book only; existing fx_depth_ladder is a separate producer and not silently represented by this declaration.","source":1,"place":"limitations[2]"},
+   {"text":"Partial scenarios are ordered rows; legacy producer does not enforce unique partial-scenario IDs. Consumers must preserve order, not collapse into an ID map.","source":1,"place":"limitations[3]"},
+   {"text":"A positive supplied-price cycle is not proof of simultaneous execution, profitability or complete-workload privacy/proof.","source":1,"place":"limitations[4]"},
+   {"text":"Full GF-M62 empirical experiment remains not_run; no API activation, durable result admission or UI availability is created.","source":1,"place":"limitations[5]"},
+   {"text":"No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared.","source":1,"place":"limitations[6]"}
   ]
  },
  "resultLimits": [
   {"text":"simulated conversion only; no routing, order placement or execution","source":2,"place":"output.limitations[0]"},
   {"text":"quote sizes are displayed top-of-book quantities; queue position and market impact are not modelled","source":2,"place":"output.limitations[1]"},
   {"text":"staleness uses caller-declared timestamps and latency; clock synchronisation across venues is not verified","source":2,"place":"output.limitations[2]"},
-  {"text":"a positive cycle at quoted prices is not evidence that all legs were simultaneously executable","source":2,"place":"output.limitations[3]"}
+  {"text":"a positive cycle at quoted prices is not evidence that all legs were simultaneously executable","source":2,"place":"output.limitations[3]"},
+  {"text":"quote precision is declared by the caller and is not verified against the feed","source":2,"place":"output.limitations[4]"}
  ],
  "checks": {
   "state": "recorded",
@@ -147,8 +148,7 @@
  },
  "sources": [
   {"path":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","sha256":"0d78aaabf3554258662bb57ba564a36dd33cb88387998638c53a924b6f194937"},
-  {"path":"platform/services/quant-engine/declarations/fx-triangular-cycle-1.0.0.json","sha256":"83246512c475a0922cc049a41948670c560abd489844c0f9e8430d4424da8a04"},
-  {"path":"platform/services/quant-engine/declarations/fx-triangular-cycle-1.0.0-example.json","sha256":"06e0cbb638193b5df476b8b0073e1ee78cd2b4b8ef565951c337408a39c25492"},
-  {"path":"platform/services/quant-engine/declarations/fx-triangular-cycle-1.1.0.json","sha256":"9cc356296012f58d8f202a38978920e979146e26e384d1a236d538f3fac04103"}
+  {"path":"platform/services/quant-engine/declarations/fx-triangular-cycle-1.1.0.json","sha256":"9cc356296012f58d8f202a38978920e979146e26e384d1a236d538f3fac04103"},
+  {"path":"platform/services/quant-engine/declarations/fx-triangular-cycle-1.1.0-example.json","sha256":"d3405c9e7abe14e7124af8fd4d6b191da77b2b31aee422206a812a96fb2ee675"}
  ]
 }

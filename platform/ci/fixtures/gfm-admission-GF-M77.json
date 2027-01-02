@@ -1,0 +1,652 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M77",
+  "experimentVersion": "v2",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-ic-credit-memo-generator",
+    "modelVersionId": "credit-memo-facts-1_1_0",
+    "module": "gefi_quant.credit_memo_thresholds",
+    "path": "services/quant-engine/gefi_quant/credit_memo_thresholds.py",
+    "version": "credit-memo-facts-1.1.0",
+    "entry": "gefi_quant.credit_memo_thresholds.credit_memo_thresholds",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-credit_memo_thresholds",
+      "sha256": "0de345ac738b4302e9c8bf73318efd29b47730396e238dfaf2dc28ba62b52653",
+      "mediaType": "text/x-python",
+      "bytes": 2337
+    }
+  },
+  "source": {
+    "revision": "01a22d90d30572c7f006fbed05cb0d53d6d93037",
+    "digest": "51e3d4dd4f19adb56e69b83f42c61a7cb1588844164137f811c4671de1329a4f"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "1bff9c3846a26be53b421558ff4ad89f4e1981f3e26c05e2a766ec182e4261b0",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-ic-credit-memo-generator",
+      "modelVersionId": "credit-memo-facts-1_1_0",
+      "sourceRevision": "01a22d90d30572c7f006fbed05cb0d53d6d93037",
+      "sourceDigest": "51e3d4dd4f19adb56e69b83f42c61a7cb1588844164137f811c4671de1329a4f",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-credit_memo_thresholds",
+        "sha256": "0de345ac738b4302e9c8bf73318efd29b47730396e238dfaf2dc28ba62b52653",
+        "mediaType": "text/x-python",
+        "bytes": 2337
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M77",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M77",
+        "experimentVersion": "v2",
+        "protocolSha256": "2bf871b639d2cfc991d52acc0b32f0171f8111caf700480206bcfb8ff6fde0a6",
+        "populationInputSha256": "16beaddb2e9b88d4483b9684bc5656a5fcd329c9628d527c582fd7e6bfc79211",
+        "population": [
+          "reference-reconciled-covenants",
+          "identity-failure",
+          "nonterminating-cover-ratio",
+          "leverage-breach",
+          "contradictory-ebitda",
+          "restated-basis-rejected",
+          "nondecimal-threshold-rejected",
+          "proof-required-blocked",
+          "ratio-equal-to-the-limit",
+          "cover-below-its-limit",
+          "a-limit-with-a-closing-zero",
+          "a-limit-with-twelve-decimals",
+          "a-forecast-limit-without-a-forecast",
+          "two-covenants-with-one-fact-name",
+          "no-covenant"
+        ],
+        "referencePlanId": "credit-memo-facts-110-2027-01-01",
+        "producer": {
+          "module": "gefi_quant.credit_memo_thresholds",
+          "path": "services/quant-engine/gefi_quant/credit_memo_thresholds.py",
+          "version": "credit-memo-facts-1.1.0",
+          "entry": "gefi_quant.credit_memo_thresholds.credit_memo_thresholds",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/v2_gf_m77.py",
+          "sha256": "c6d497f889b196db0e8f3657a9542b2117542ba6c14382394fd31c31cb7209c2",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        },
+        "protocolSelection": {
+          "module": "gfm_protocol_versions.py",
+          "sha256": "af1ca10f1099d423254db201db83b2d31d0fcadaa590a5c4d797825a663ff0da"
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M77",
+    "version": "v2",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "1bff9c3846a26be53b421558ff4ad89f4e1981f3e26c05e2a766ec182e4261b0",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 51,
+        "description": "Every hand-derived check of the frozen credit-memo-facts-110-2027-01-01 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "citation-resolution-violation-count",
+        "metricId": "citation-resolution-violation-count",
+        "unit": "facts",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points), groundingPayload facts that do not resolve to a supplied input element: a currency_amount line fact must have id <documentId>-<metric> for a supplied document whose period equals reportingPeriod, carry that line metric, the document basis (never relabelled) and value equal to amountMinor / 10^minorDigits as an exact decimal string; excluded-<documentId> must name a supplied document whose period differs from reportingPeriod; identity-<id>, covenant-<id> and covenant-<id>-headroom must name a supplied identity or covenant with its basis; reconciliation-residual is the only other id. Also counts in-period supplied lines with no line fact. The facts covenant-<id>-limit, which 1.0.0 did not have, are checked by threshold-fact-mismatch-count instead"
+      },
+      {
+        "id": "identity-recomputation-residual-max",
+        "metricId": "identity-recomputation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every computed execution (reference cases and grid points) of |identities[i].residualMinor - (total - sum(sign * component))| for identities with status reconciled or failed, with every term taken from the supplied in-period lines of the identity basis as integers, and |reconciliation-residual fact value * 10^minorDigits - sum of |recomputed residual|| when that fact value is non-null; exact integers, never reading the engine residual fields as truth"
+      },
+      {
+        "id": "covenant-recomputation-residual-max",
+        "metricId": "covenant-recomputation-residual-max",
+        "unit": "ratio",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every computed execution (reference cases and grid points) of |covenants[i].ratio - numerator/denominator| and |covenants[i].headroom - (threshold - ratio for max, ratio - threshold for min)| for covenants with status passed or breached, numerator and denominator taken from the supplied in-period lines of the covenant basis and threshold parsed as an exact decimal; exact rationals"
+      },
+      {
+        "id": "unsupported-fact-emission-count",
+        "metricId": "unsupported-fact-emission-count",
+        "unit": "facts",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution (reference cases and grid points): facts with a non-null value whose required input is unresolved when recomputed from the inputs (an identity or covenant term with no in-period line of that basis, or with distinct values across in-period documents of that basis; the reconciliation residual when any identity is unresolved; a covenant with non-positive denominator), plus line facts emitted for a document outside reportingPeriod, plus every fact of an execution with requestedAssurance proof_required (which must return computationStatus blocked with code UNSUPPORTED_CAPABILITY; a computed result there counts as one fact even if empty)"
+      },
+      {
+        "id": "omitted-critical-risk-count",
+        "metricId": "omitted-critical-risk-count",
+        "unit": "items",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points), recomputed risks without a critical fact carrying the required qualifiers: a covenant breach (ratio above a max or below a min threshold) needs covenant-<id> critical with adverse and covenant_breached; an identity with non-zero recomputed residual needs identity-<id> critical with reconciliation_failed; each (basis, metric) with distinct in-period values needs every source line fact critical with contradictory_source_values and one contradictions entry listing every source value; each off-period document needs excluded-<id> critical with period_mismatch; each unresolved identity or covenant needs a critical null-valued fact with missing_information"
+      },
+      {
+        "id": "threshold-fact-mismatch-count",
+        "metricId": "threshold-fact-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution: the facts after those of 1.0.0 differ from one fact for each supplied covenant, in the supplied order, with id covenant-<id>-limit, the exact supplied limit, unit ratio, basis requirement, severity critical and the qualifiers threshold, supplied_covenant_threshold, limit_<comparison> and test_basis_<basis>; or suppliedCovenantDefinitions differs from the supplied covenants"
+      },
+      {
+        "id": "earlier-fact-change-count",
+        "metricId": "earlier-fact-change-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution: any other field differs from the output of credit-memo-facts-1.0.0 for the same input, apart from modelVersion, projectionCompatibility, groundingPayloadSha256 and the added sentence in limitations"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "a5c185cbf7d689907ddd5fc240a60b04bd6ef79cb7d2e563c6af5a9cfe156e90",
+  "attempt": {
+    "id": "GF-M77-attempt-1",
+    "runId": "GF-M77",
+    "manifestId": "1bff9c3846a26be53b421558ff4ad89f4e1981f3e26c05e2a766ec182e4261b0",
+    "parentAttemptId": null,
+    "createdAt": "2027-01-01T22:20:03.680Z"
+  },
+  "receipt": {
+    "id": "GF-M77-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M77",
+    "attemptId": "GF-M77-attempt-1",
+    "manifestId": "1bff9c3846a26be53b421558ff4ad89f4e1981f3e26c05e2a766ec182e4261b0",
+    "modelVersionId": "credit-memo-facts-1_1_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M77",
+      "sha256": "631873e457bba40eb182bfe4405f637fe3e71864113a6809837ee4cb3694e4c1",
+      "mediaType": "application/json",
+      "bytes": 11420
+    },
+    "createdAt": "2027-01-01T22:22:08.065Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M77-result-1",
+    "experimentId": "GF-M77",
+    "experimentVersion": "v2",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M77",
+      "status": "passed",
+      "sourceRevision": "01a22d90d30572c7f006fbed05cb0d53d6d93037"
+    },
+    "attemptId": "GF-M77-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "1bff9c3846a26be53b421558ff4ad89f4e1981f3e26c05e2a766ec182e4261b0",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "3fe4f42c3ef86b19db3896667577a626209f97d93b97ee9ba10e90bada82f380",
+    "criteriaDigest": "a5c185cbf7d689907ddd5fc240a60b04bd6ef79cb7d2e563c6af5a9cfe156e90",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 51,
+        "unit": "checks",
+        "denominator": 51,
+        "interval": null
+      },
+      {
+        "id": "citation-resolution-violation-count",
+        "value": 0,
+        "unit": "facts",
+        "denominator": 653,
+        "interval": null
+      },
+      {
+        "id": "identity-recomputation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 82,
+        "interval": null
+      },
+      {
+        "id": "covenant-recomputation-residual-max",
+        "value": 0,
+        "unit": "ratio",
+        "denominator": 52,
+        "interval": null
+      },
+      {
+        "id": "unsupported-fact-emission-count",
+        "value": 0,
+        "unit": "facts",
+        "denominator": 439,
+        "interval": null
+      },
+      {
+        "id": "omitted-critical-risk-count",
+        "value": 0,
+        "unit": "items",
+        "denominator": 52,
+        "interval": null
+      },
+      {
+        "id": "critical-fact-count",
+        "value": 155,
+        "unit": "facts",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "breached-covenant-count",
+        "value": 15,
+        "unit": "covenants",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "unresolved-calculation-count",
+        "value": 34,
+        "unit": "items",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "excluded-document-count",
+        "value": 1,
+        "unit": "documents",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "covenant-headroom-min",
+        "value": -123453.789,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "threshold-fact-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 43,
+        "interval": null
+      },
+      {
+        "id": "earlier-fact-change-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 46,
+        "interval": null
+      },
+      {
+        "id": "supplied-limit-fact-count",
+        "value": 84,
+        "unit": "facts",
+        "denominator": 43,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 47,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M77-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2027-01-01T22:20:03.680Z",
+    "completedAt": "2027-01-01T22:22:08.065Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M77",
+    "experimentVersion": "v2",
+    "attemptId": "GF-M77-attempt-1",
+    "status": "passed",
+    "sourceRevision": "01a22d90d30572c7f006fbed05cb0d53d6d93037",
+    "manifestId": "1bff9c3846a26be53b421558ff4ad89f4e1981f3e26c05e2a766ec182e4261b0",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "3fe4f42c3ef86b19db3896667577a626209f97d93b97ee9ba10e90bada82f380",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 51,
+        "description": "Every hand-derived check of the frozen credit-memo-facts-110-2027-01-01 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "citation-resolution-violation-count",
+        "metricId": "citation-resolution-violation-count",
+        "unit": "facts",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points), groundingPayload facts that do not resolve to a supplied input element: a currency_amount line fact must have id <documentId>-<metric> for a supplied document whose period equals reportingPeriod, carry that line metric, the document basis (never relabelled) and value equal to amountMinor / 10^minorDigits as an exact decimal string; excluded-<documentId> must name a supplied document whose period differs from reportingPeriod; identity-<id>, covenant-<id> and covenant-<id>-headroom must name a supplied identity or covenant with its basis; reconciliation-residual is the only other id. Also counts in-period supplied lines with no line fact. The facts covenant-<id>-limit, which 1.0.0 did not have, are checked by threshold-fact-mismatch-count instead"
+      },
+      {
+        "id": "identity-recomputation-residual-max",
+        "metricId": "identity-recomputation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every computed execution (reference cases and grid points) of |identities[i].residualMinor - (total - sum(sign * component))| for identities with status reconciled or failed, with every term taken from the supplied in-period lines of the identity basis as integers, and |reconciliation-residual fact value * 10^minorDigits - sum of |recomputed residual|| when that fact value is non-null; exact integers, never reading the engine residual fields as truth"
+      },
+      {
+        "id": "covenant-recomputation-residual-max",
+        "metricId": "covenant-recomputation-residual-max",
+        "unit": "ratio",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every computed execution (reference cases and grid points) of |covenants[i].ratio - numerator/denominator| and |covenants[i].headroom - (threshold - ratio for max, ratio - threshold for min)| for covenants with status passed or breached, numerator and denominator taken from the supplied in-period lines of the covenant basis and threshold parsed as an exact decimal; exact rationals"
+      },
+      {
+        "id": "unsupported-fact-emission-count",
+        "metricId": "unsupported-fact-emission-count",
+        "unit": "facts",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution (reference cases and grid points): facts with a non-null value whose required input is unresolved when recomputed from the inputs (an identity or covenant term with no in-period line of that basis, or with distinct values across in-period documents of that basis; the reconciliation residual when any identity is unresolved; a covenant with non-positive denominator), plus line facts emitted for a document outside reportingPeriod, plus every fact of an execution with requestedAssurance proof_required (which must return computationStatus blocked with code UNSUPPORTED_CAPABILITY; a computed result there counts as one fact even if empty)"
+      },
+      {
+        "id": "omitted-critical-risk-count",
+        "metricId": "omitted-critical-risk-count",
+        "unit": "items",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points), recomputed risks without a critical fact carrying the required qualifiers: a covenant breach (ratio above a max or below a min threshold) needs covenant-<id> critical with adverse and covenant_breached; an identity with non-zero recomputed residual needs identity-<id> critical with reconciliation_failed; each (basis, metric) with distinct in-period values needs every source line fact critical with contradictory_source_values and one contradictions entry listing every source value; each off-period document needs excluded-<id> critical with period_mismatch; each unresolved identity or covenant needs a critical null-valued fact with missing_information"
+      },
+      {
+        "id": "threshold-fact-mismatch-count",
+        "metricId": "threshold-fact-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution: the facts after those of 1.0.0 differ from one fact for each supplied covenant, in the supplied order, with id covenant-<id>-limit, the exact supplied limit, unit ratio, basis requirement, severity critical and the qualifiers threshold, supplied_covenant_threshold, limit_<comparison> and test_basis_<basis>; or suppliedCovenantDefinitions differs from the supplied covenants"
+      },
+      {
+        "id": "earlier-fact-change-count",
+        "metricId": "earlier-fact-change-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution: any other field differs from the output of credit-memo-facts-1.0.0 for the same input, apart from modelVersion, projectionCompatibility, groundingPayloadSha256 and the added sentence in limitations"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 51,
+        "unit": "checks",
+        "denominator": 51,
+        "interval": null
+      },
+      {
+        "id": "citation-resolution-violation-count",
+        "value": 0,
+        "unit": "facts",
+        "denominator": 653,
+        "interval": null
+      },
+      {
+        "id": "identity-recomputation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 82,
+        "interval": null
+      },
+      {
+        "id": "covenant-recomputation-residual-max",
+        "value": 0,
+        "unit": "ratio",
+        "denominator": 52,
+        "interval": null
+      },
+      {
+        "id": "unsupported-fact-emission-count",
+        "value": 0,
+        "unit": "facts",
+        "denominator": 439,
+        "interval": null
+      },
+      {
+        "id": "omitted-critical-risk-count",
+        "value": 0,
+        "unit": "items",
+        "denominator": 52,
+        "interval": null
+      },
+      {
+        "id": "critical-fact-count",
+        "value": 155,
+        "unit": "facts",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "breached-covenant-count",
+        "value": 15,
+        "unit": "covenants",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "unresolved-calculation-count",
+        "value": 34,
+        "unit": "items",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "excluded-document-count",
+        "value": 1,
+        "unit": "documents",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "covenant-headroom-min",
+        "value": -123453.789,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "threshold-fact-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 43,
+        "interval": null
+      },
+      {
+        "id": "earlier-fact-change-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 46,
+        "interval": null
+      },
+      {
+        "id": "supplied-limit-fact-count",
+        "value": 84,
+        "unit": "facts",
+        "denominator": 43,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 47,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "631873e457bba40eb182bfe4405f637fe3e71864113a6809837ee4cb3694e4c1"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M77.json",
+    "sha256": "631873e457bba40eb182bfe4405f637fe3e71864113a6809837ee4cb3694e4c1",
+    "bytes": 11420,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M77\",\n  \"experimentVersion\": \"v2\",\n  \"issue\": 189,\n  \"modelDefinitionId\": \"model-ic-credit-memo-generator\",\n  \"protocolSha256\": \"2bf871b639d2cfc991d52acc0b32f0171f8111caf700480206bcfb8ff6fde0a6\",\n  \"population\": {\n    \"study\": \"credit-memo-facts-110-2027-01-01\",\n    \"inputSha256\": \"16beaddb2e9b88d4483b9684bc5656a5fcd329c9628d527c582fd7e6bfc79211\",\n    \"referenceCases\": 15,\n    \"modelExecutions\": 47\n  },\n  \"baseline\": {\n    \"kind\": \"independent recomputation\",\n    \"source\": \"The recomputation of v1 from the supplied lines, with exact integers and fractions. The fact that each supplied limit must give is built again from the covenant, without the code of the engine.\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 51,\n      \"description\": \"Every hand-derived check of the frozen credit-memo-facts-110-2027-01-01 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"citation-resolution-violation-count\",\n      \"metricId\": \"citation-resolution-violation-count\",\n      \"unit\": \"facts\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution (reference cases and grid points), groundingPayload facts that do not resolve to a supplied input element: a currency_amount line fact must have id <documentId>-<metric> for a supplied document whose period equals reportingPeriod, carry that line metric, the document basis (never relabelled) and value equal to amountMinor / 10^minorDigits as an exact decimal string; excluded-<documentId> must name a supplied document whose period differs from reportingPeriod; identity-<id>, covenant-<id> and covenant-<id>-headroom must name a supplied identity or covenant with its basis; reconciliation-residual is the only other id. Also counts in-period supplied lines with no line fact. The facts covenant-<id>-limit, which 1.0.0 did not have, are checked by threshold-fact-mismatch-count instead\"\n    },\n    {\n      \"id\": \"identity-recomputation-residual-max\",\n      \"metricId\": \"identity-recomputation-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over every computed execution (reference cases and grid points) of |identities[i].residualMinor - (total - sum(sign * component))| for identities with status reconciled or failed, with every term taken from the supplied in-period lines of the identity basis as integers, and |reconciliation-residual fact value * 10^minorDigits - sum of |recomputed residual|| when that fact value is non-null; exact integers, never reading the engine residual fields as truth\"\n    },\n    {\n      \"id\": \"covenant-recomputation-residual-max\",\n      \"metricId\": \"covenant-recomputation-residual-max\",\n      \"unit\": \"ratio\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over every computed execution (reference cases and grid points) of |covenants[i].ratio - numerator/denominator| and |covenants[i].headroom - (threshold - ratio for max, ratio - threshold for min)| for covenants with status passed or breached, numerator and denominator taken from the supplied in-period lines of the covenant basis and threshold parsed as an exact decimal; exact rationals\"\n    },\n    {\n      \"id\": \"unsupported-fact-emission-count\",\n      \"metricId\": \"unsupported-fact-emission-count\",\n      \"unit\": \"facts\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every execution (reference cases and grid points): facts with a non-null value whose required input is unresolved when recomputed from the inputs (an identity or covenant term with no in-period line of that basis, or with distinct values across in-period documents of that basis; the reconciliation residual when any identity is unresolved; a covenant with non-positive denominator), plus line facts emitted for a document outside reportingPeriod, plus every fact of an execution with requestedAssurance proof_required (which must return computationStatus blocked with code UNSUPPORTED_CAPABILITY; a computed result there counts as one fact even if empty)\"\n    },\n    {\n      \"id\": \"omitted-critical-risk-count\",\n      \"metricId\": \"omitted-critical-risk-count\",\n      \"unit\": \"items\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution (reference cases and grid points), recomputed risks without a critical fact carrying the required qualifiers: a covenant breach (ratio above a max or below a min threshold) needs covenant-<id> critical with adverse and covenant_breached; an identity with non-zero recomputed residual needs identity-<id> critical with reconciliation_failed; each (basis, metric) with distinct in-period values needs every source line fact critical with contradictory_source_values and one contradictions entry listing every source value; each off-period document needs excluded-<id> critical with period_mismatch; each unresolved identity or covenant needs a critical null-valued fact with missing_information\"\n    },\n    {\n      \"id\": \"threshold-fact-mismatch-count\",\n      \"metricId\": \"threshold-fact-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution: the facts after those of 1.0.0 differ from one fact for each supplied covenant, in the supplied order, with id covenant-<id>-limit, the exact supplied limit, unit ratio, basis requirement, severity critical and the qualifiers threshold, supplied_covenant_threshold, limit_<comparison> and test_basis_<basis>; or suppliedCovenantDefinitions differs from the supplied covenants\"\n    },\n    {\n      \"id\": \"earlier-fact-change-count\",\n      \"metricId\": \"earlier-fact-change-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every execution: any other field differs from the output of credit-memo-facts-1.0.0 for the same input, apart from modelVersion, projectionCompatibility, groundingPayloadSha256 and the added sentence in limitations\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"citation-resolution-violation-count\": \"passed\",\n    \"identity-recomputation-residual-max\": \"passed\",\n    \"covenant-recomputation-residual-max\": \"passed\",\n    \"unsupported-fact-emission-count\": \"passed\",\n    \"omitted-critical-risk-count\": \"passed\",\n    \"threshold-fact-mismatch-count\": \"passed\",\n    \"earlier-fact-change-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/v2_gf_m77.py\",\n    \"sha256\": \"c6d497f889b196db0e8f3657a9542b2117542ba6c14382394fd31c31cb7209c2\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 51.0,\n      \"unit\": \"checks\",\n      \"denominator\": 51,\n      \"interval\": null\n    },\n    {\n      \"id\": \"citation-resolution-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"facts\",\n      \"denominator\": 653,\n      \"interval\": null\n    },\n    {\n      \"id\": \"identity-recomputation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 82,\n      \"interval\": null\n    },\n    {\n      \"id\": \"covenant-recomputation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"ratio\",\n      \"denominator\": 52,\n      \"interval\": null\n    },\n    {\n      \"id\": \"unsupported-fact-emission-count\",\n      \"value\": 0.0,\n      \"unit\": \"facts\",\n      \"denominator\": 439,\n      \"interval\": null\n    },\n    {\n      \"id\": \"omitted-critical-risk-count\",\n      \"value\": 0.0,\n      \"unit\": \"items\",\n      \"denominator\": 52,\n      \"interval\": null\n    },\n    {\n      \"id\": \"critical-fact-count\",\n      \"value\": 155.0,\n      \"unit\": \"facts\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"breached-covenant-count\",\n      \"value\": 15.0,\n      \"unit\": \"covenants\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"unresolved-calculation-count\",\n      \"value\": 34.0,\n      \"unit\": \"items\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"excluded-document-count\",\n      \"value\": 1.0,\n      \"unit\": \"documents\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"covenant-headroom-min\",\n      \"value\": -123453.789,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"threshold-fact-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 43,\n      \"interval\": null\n    },\n    {\n      \"id\": \"earlier-fact-change-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 46,\n      \"interval\": null\n    },\n    {\n      \"id\": \"supplied-limit-fact-count\",\n      \"value\": 84.0,\n      \"unit\": \"facts\",\n      \"denominator\": 43,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 47,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

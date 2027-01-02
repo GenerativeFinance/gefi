@@ -1,0 +1,1498 @@
+{
+ "profile": "calendar-spread-120-2027-01-01",
+ "module": "calendar_spread_120",
+ "entry": "calendar_spread",
+ "cases": [
+  {
+   "id": "futures-carry",
+   "reference": "73 and 146 days = 0.2y/0.4y. Spread 71-70=1; position -70000+71000=1000. Net carry 0.05+0.02-0.01=0.06; fair 69e^0.012, 69e^0.024; implied ln(71/70)/0.2; spot delta 1000(e^0.024-e^0.012); scenario -1000+3000=2000; roll 2027-03-10. Both prices are of the valuation date, so the answer of 1.0.1 holds.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "futures",
+    "underlyingId": "crude",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 5,
+    "near": {
+     "contractId": "CLH7",
+     "expiryDate": "2027-03-15",
+     "deliveryStart": "2027-03-15",
+     "deliveryEnd": "2027-03-31",
+     "multiplier": "1000",
+     "quantity": -1,
+     "price": "70",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLH7"
+    },
+    "far": {
+     "contractId": "CLK7",
+     "expiryDate": "2027-05-27",
+     "deliveryStart": "2027-05-27",
+     "deliveryEnd": "2027-06-10",
+     "multiplier": "1000",
+     "quantity": 1,
+     "price": "71",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLK7"
+    },
+    "carry": {
+     "spotPrice": "69",
+     "financingRate": "0.05",
+     "storageCostRate": "0.02",
+     "convenienceYield": "0.01",
+     "seasonalAdjustments": {
+      "near": "0",
+      "far": "0"
+     },
+     "sourceId": "carry-assumptions-v1"
+    },
+    "scenarios": [
+     {
+      "id": "steepen",
+      "nearPriceChange": "1",
+      "farPriceChange": "3"
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2027-01-01",
+     "far": "2027-01-01"
+    },
+    "maxPriceAgeDays": 3
+   },
+   "checks": [
+    {
+     "path": "spreadPerUnit.exact",
+     "expected": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "positionValue.exact",
+     "expected": {
+      "numerator": "1000",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "carry.netCarryRate.exact",
+     "expected": {
+      "numerator": "3",
+      "denominator": "50"
+     }
+    },
+    {
+     "path": "carry.fairSpreadPerUnit",
+     "expected": 0.8430440026935166,
+     "absoluteTolerance": 1e-09
+    },
+    {
+     "path": "carry.impliedCarryRateBetweenExpiries",
+     "expected": 0.0709231749597819,
+     "absoluteTolerance": 1e-09
+    },
+    {
+     "path": "sensitivities.spotDeltaCurrencyPerSpotUnit",
+     "expected": 12.21802902454372,
+     "absoluteTolerance": 1e-07
+    },
+    {
+     "path": "scenarios.0.pnl.exact",
+     "expected": {
+      "numerator": "2000",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "rollSchedule.rollDate",
+     "expected": "2027-03-10"
+    },
+    {
+     "path": "varianceOrder",
+     "expected": {
+      "status": "not_applicable",
+      "reason": "futures_have_no_volatility",
+      "forwardVariance": null
+     }
+    },
+    {
+     "path": "priceFreshness.status",
+     "expected": "fresh"
+    },
+    {
+     "path": "warnings",
+     "expected": []
+    }
+   ]
+  },
+  {
+   "id": "contract-size-balanced",
+   "reference": "-2*500 + 1*1000 = 0 units: accepted; position -2*500*70 + 1000*71 = 1000. Both prices are of the valuation date, so the answer of 1.0.1 holds.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "futures",
+    "underlyingId": "crude",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 5,
+    "near": {
+     "contractId": "CLH7",
+     "expiryDate": "2027-03-15",
+     "deliveryStart": "2027-03-15",
+     "deliveryEnd": "2027-03-31",
+     "multiplier": "500",
+     "quantity": -2,
+     "price": "70",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLH7"
+    },
+    "far": {
+     "contractId": "CLK7",
+     "expiryDate": "2027-05-27",
+     "deliveryStart": "2027-05-27",
+     "deliveryEnd": "2027-06-10",
+     "multiplier": "1000",
+     "quantity": 1,
+     "price": "71",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLK7"
+    },
+    "carry": {
+     "spotPrice": "69",
+     "financingRate": "0.05",
+     "storageCostRate": "0.02",
+     "convenienceYield": "0.01",
+     "seasonalAdjustments": {
+      "near": "0",
+      "far": "0"
+     },
+     "sourceId": "carry-assumptions-v1"
+    },
+    "scenarios": [
+     {
+      "id": "steepen",
+      "nearPriceChange": "1",
+      "farPriceChange": "3"
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2027-01-01",
+     "far": "2027-01-01"
+    },
+    "maxPriceAgeDays": 3
+   },
+   "checks": [
+    {
+     "path": "positionValue.exact",
+     "expected": {
+      "numerator": "1000",
+      "denominator": "1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "contract-size-mismatch",
+   "reference": "-500 + 1000 != 0 units. Both prices are of the valuation date, so the answer of 1.0.1 holds.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "futures",
+    "underlyingId": "crude",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 5,
+    "near": {
+     "contractId": "CLH7",
+     "expiryDate": "2027-03-15",
+     "deliveryStart": "2027-03-15",
+     "deliveryEnd": "2027-03-31",
+     "multiplier": "500",
+     "quantity": -1,
+     "price": "70",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLH7"
+    },
+    "far": {
+     "contractId": "CLK7",
+     "expiryDate": "2027-05-27",
+     "deliveryStart": "2027-05-27",
+     "deliveryEnd": "2027-06-10",
+     "multiplier": "1000",
+     "quantity": 1,
+     "price": "71",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLK7"
+    },
+    "carry": {
+     "spotPrice": "69",
+     "financingRate": "0.05",
+     "storageCostRate": "0.02",
+     "convenienceYield": "0.01",
+     "seasonalAdjustments": {
+      "near": "0",
+      "far": "0"
+     },
+     "sourceId": "carry-assumptions-v1"
+    },
+    "scenarios": [
+     {
+      "id": "steepen",
+      "nearPriceChange": "1",
+      "farPriceChange": "3"
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2027-01-01",
+     "far": "2027-01-01"
+    },
+    "maxPriceAgeDays": 3
+   },
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "UNIT_MISMATCH"
+    }
+   ]
+  },
+  {
+   "id": "expiry-order",
+   "reference": "Near after far. Both prices are of the valuation date, so the answer of 1.0.1 holds.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "futures",
+    "underlyingId": "crude",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 5,
+    "near": {
+     "contractId": "CLK7",
+     "expiryDate": "2027-05-27",
+     "deliveryStart": "2027-05-27",
+     "deliveryEnd": "2027-06-10",
+     "multiplier": "1000",
+     "quantity": 1,
+     "price": "71",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLK7"
+    },
+    "far": {
+     "contractId": "CLH7",
+     "expiryDate": "2027-03-15",
+     "deliveryStart": "2027-03-15",
+     "deliveryEnd": "2027-03-31",
+     "multiplier": "1000",
+     "quantity": -1,
+     "price": "70",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLH7"
+    },
+    "carry": {
+     "spotPrice": "69",
+     "financingRate": "0.05",
+     "storageCostRate": "0.02",
+     "convenienceYield": "0.01",
+     "seasonalAdjustments": {
+      "near": "0",
+      "far": "0"
+     },
+     "sourceId": "carry-assumptions-v1"
+    },
+    "scenarios": [
+     {
+      "id": "steepen",
+      "nearPriceChange": "1",
+      "farPriceChange": "3"
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2027-01-01",
+     "far": "2027-01-01"
+    },
+    "maxPriceAgeDays": 3
+   },
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "EXPIRY_ORDER"
+    }
+   ]
+  },
+  {
+   "id": "delivery-overlap",
+   "reference": "Far delivery begins inside near delivery window. Both prices are of the valuation date, so the answer of 1.0.1 holds.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "futures",
+    "underlyingId": "crude",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 5,
+    "near": {
+     "contractId": "CLH7",
+     "expiryDate": "2027-03-15",
+     "deliveryStart": "2027-03-15",
+     "deliveryEnd": "2027-03-31",
+     "multiplier": "1000",
+     "quantity": -1,
+     "price": "70",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLH7"
+    },
+    "far": {
+     "contractId": "CLK7",
+     "expiryDate": "2027-03-20",
+     "deliveryStart": "2027-03-20",
+     "deliveryEnd": "2027-06-10",
+     "multiplier": "1000",
+     "quantity": 1,
+     "price": "71",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLK7"
+    },
+    "carry": {
+     "spotPrice": "69",
+     "financingRate": "0.05",
+     "storageCostRate": "0.02",
+     "convenienceYield": "0.01",
+     "seasonalAdjustments": {
+      "near": "0",
+      "far": "0"
+     },
+     "sourceId": "carry-assumptions-v1"
+    },
+    "scenarios": [
+     {
+      "id": "steepen",
+      "nearPriceChange": "1",
+      "farPriceChange": "3"
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2027-01-01",
+     "far": "2027-01-01"
+    },
+    "maxPriceAgeDays": 3
+   },
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "DELIVERY_WINDOW_OVERLAP"
+    }
+   ]
+  },
+  {
+   "id": "continuous-series-rejected",
+   "reference": "Adjusted series are not tradable prices. Both prices are of the valuation date, so the answer of 1.0.1 holds.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "futures",
+    "underlyingId": "crude",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 5,
+    "near": {
+     "contractId": "CLH7",
+     "expiryDate": "2027-03-15",
+     "deliveryStart": "2027-03-15",
+     "deliveryEnd": "2027-03-31",
+     "multiplier": "1000",
+     "quantity": -1,
+     "price": "70",
+     "priceBasis": "back_adjusted_continuous",
+     "sourceId": "settle-CLH7"
+    },
+    "far": {
+     "contractId": "CLK7",
+     "expiryDate": "2027-05-27",
+     "deliveryStart": "2027-05-27",
+     "deliveryEnd": "2027-06-10",
+     "multiplier": "1000",
+     "quantity": 1,
+     "price": "71",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLK7"
+    },
+    "carry": {
+     "spotPrice": "69",
+     "financingRate": "0.05",
+     "storageCostRate": "0.02",
+     "convenienceYield": "0.01",
+     "seasonalAdjustments": {
+      "near": "0",
+      "far": "0"
+     },
+     "sourceId": "carry-assumptions-v1"
+    },
+    "scenarios": [
+     {
+      "id": "steepen",
+      "nearPriceChange": "1",
+      "farPriceChange": "3"
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2027-01-01",
+     "far": "2027-01-01"
+    },
+    "maxPriceAgeDays": 3
+   },
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "CONTINUOUS_SERIES_NOT_TRADABLE"
+    }
+   ]
+  },
+  {
+   "id": "seasonal-reversal",
+   "reference": "Seasonal spread -0.5-1.5 = -2 changes fair spread by -2. Both prices are of the valuation date, so the answer of 1.0.1 holds.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "futures",
+    "underlyingId": "crude",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 5,
+    "near": {
+     "contractId": "CLH7",
+     "expiryDate": "2027-03-15",
+     "deliveryStart": "2027-03-15",
+     "deliveryEnd": "2027-03-31",
+     "multiplier": "1000",
+     "quantity": -1,
+     "price": "70",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLH7"
+    },
+    "far": {
+     "contractId": "CLK7",
+     "expiryDate": "2027-05-27",
+     "deliveryStart": "2027-05-27",
+     "deliveryEnd": "2027-06-10",
+     "multiplier": "1000",
+     "quantity": 1,
+     "price": "71",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLK7"
+    },
+    "carry": {
+     "spotPrice": "69",
+     "financingRate": "0.05",
+     "storageCostRate": "0.02",
+     "convenienceYield": "0.01",
+     "seasonalAdjustments": {
+      "near": "1.5",
+      "far": "-0.5"
+     },
+     "sourceId": "carry-assumptions-v1"
+    },
+    "scenarios": [
+     {
+      "id": "steepen",
+      "nearPriceChange": "1",
+      "farPriceChange": "3"
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2027-01-01",
+     "far": "2027-01-01"
+    },
+    "maxPriceAgeDays": 3
+   },
+   "checks": [
+    {
+     "path": "carry.seasonalAdjustmentSpread.exact",
+     "expected": {
+      "numerator": "-2",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "carry.fairSpreadPerUnit",
+     "expected": -1.1569559973064834,
+     "absoluteTolerance": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "option-calendar",
+   "reference": "ATM Black76 erf closed form at 0.2y and 0.4y with vol 0.2; position 100*(far-near). Both prices are of the valuation date, so the answer of 1.0.1 holds. Variance between 73 and 146 days: (0.04 x 0.4 - 0.04 x 0.2) / 0.2 = 1/25.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "option",
+    "underlyingId": "idx",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 0,
+    "near": {
+     "contractId": "C100-Mar",
+     "expiryDate": "2027-03-15",
+     "multiplier": "100",
+     "quantity": -1,
+     "price": "3.5",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "quote-C100-Mar",
+     "optionType": "call",
+     "strike": "100",
+     "forward": "100",
+     "discountFactor": "1",
+     "volatility": "0.2"
+    },
+    "far": {
+     "contractId": "C100-May",
+     "expiryDate": "2027-05-27",
+     "multiplier": "100",
+     "quantity": 1,
+     "price": "5",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "quote-C100-May",
+     "optionType": "call",
+     "strike": "100",
+     "forward": "100",
+     "discountFactor": "1",
+     "volatility": "0.2"
+    },
+    "carry": null,
+    "scenarios": [
+     {
+      "id": "flat",
+      "forwardShift": "0",
+      "volShift": "0",
+      "daysForward": 0
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2027-01-01",
+     "far": "2027-01-01"
+    },
+    "maxPriceAgeDays": 3
+   },
+   "checks": [
+    {
+     "path": "modelLegValuesPerUnit.near",
+     "expected": 3.567059172967988,
+     "absoluteTolerance": 1e-10
+    },
+    {
+     "path": "modelLegValuesPerUnit.far",
+     "expected": 5.042902884889491,
+     "absoluteTolerance": 1e-10
+    },
+    {
+     "path": "modelPositionValue",
+     "expected": 147.58437119215034,
+     "absoluteTolerance": 1e-08
+    },
+    {
+     "path": "spreadPerUnit.exact",
+     "expected": {
+      "numerator": "3",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "varianceOrder",
+     "expected": {
+      "status": "consistent",
+      "reason": null,
+      "forwardVariance": {
+       "numerator": "1",
+       "denominator": "25"
+      }
+     }
+    },
+    {
+     "path": "priceFreshness.status",
+     "expected": "fresh"
+    }
+   ]
+  },
+  {
+   "id": "option-strike-mismatch",
+   "reference": "Diagonal spreads are a different model. Both prices are of the valuation date, so the answer of 1.0.1 holds.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "option",
+    "underlyingId": "idx",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 0,
+    "near": {
+     "contractId": "C100-Mar",
+     "expiryDate": "2027-03-15",
+     "multiplier": "100",
+     "quantity": -1,
+     "price": "3.5",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "quote-C100-Mar",
+     "optionType": "call",
+     "strike": "100",
+     "forward": "100",
+     "discountFactor": "1",
+     "volatility": "0.2"
+    },
+    "far": {
+     "contractId": "C100-May",
+     "expiryDate": "2027-05-27",
+     "multiplier": "100",
+     "quantity": 1,
+     "price": "5",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "quote-C100-May",
+     "optionType": "call",
+     "strike": "105",
+     "forward": "100",
+     "discountFactor": "1",
+     "volatility": "0.2"
+    },
+    "carry": null,
+    "scenarios": [
+     {
+      "id": "flat",
+      "forwardShift": "0",
+      "volShift": "0",
+      "daysForward": 0
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2027-01-01",
+     "far": "2027-01-01"
+    },
+    "maxPriceAgeDays": 3
+   },
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "CALENDAR_STRIKE_OR_TYPE_MISMATCH"
+    }
+   ]
+  },
+  {
+   "id": "a-price-as-old-as-the-limit",
+   "reference": "29 December to 1 January is 3 days, and the limit is 3 days. 30 December is 2 days.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "futures",
+    "underlyingId": "crude",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 5,
+    "near": {
+     "contractId": "CLH7",
+     "expiryDate": "2027-03-15",
+     "deliveryStart": "2027-03-15",
+     "deliveryEnd": "2027-03-31",
+     "multiplier": "1000",
+     "quantity": -1,
+     "price": "70",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLH7"
+    },
+    "far": {
+     "contractId": "CLK7",
+     "expiryDate": "2027-05-27",
+     "deliveryStart": "2027-05-27",
+     "deliveryEnd": "2027-06-10",
+     "multiplier": "1000",
+     "quantity": 1,
+     "price": "71",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLK7"
+    },
+    "carry": {
+     "spotPrice": "69",
+     "financingRate": "0.05",
+     "storageCostRate": "0.02",
+     "convenienceYield": "0.01",
+     "seasonalAdjustments": {
+      "near": "0",
+      "far": "0"
+     },
+     "sourceId": "carry-assumptions-v1"
+    },
+    "scenarios": [
+     {
+      "id": "steepen",
+      "nearPriceChange": "1",
+      "farPriceChange": "3"
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2026-12-30",
+     "far": "2026-12-29"
+    },
+    "maxPriceAgeDays": 3
+   },
+   "checks": [
+    {
+     "path": "priceFreshness.legs.near",
+     "expected": {
+      "status": "fresh",
+      "priceDate": "2026-12-30",
+      "ageDays": 2
+     }
+    },
+    {
+     "path": "priceFreshness.legs.far",
+     "expected": {
+      "status": "fresh",
+      "priceDate": "2026-12-29",
+      "ageDays": 3
+     }
+    },
+    {
+     "path": "priceFreshness.status",
+     "expected": "fresh"
+    },
+    {
+     "path": "warnings",
+     "expected": []
+    }
+   ]
+  },
+  {
+   "id": "a-price-one-day-older-than-the-limit",
+   "reference": "The same prices with a limit of 2 days. The far price is used and marked: 71 - 70 = 1, and 1000 x 71 - 1000 x 70 = 1000.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "futures",
+    "underlyingId": "crude",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 5,
+    "near": {
+     "contractId": "CLH7",
+     "expiryDate": "2027-03-15",
+     "deliveryStart": "2027-03-15",
+     "deliveryEnd": "2027-03-31",
+     "multiplier": "1000",
+     "quantity": -1,
+     "price": "70",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLH7"
+    },
+    "far": {
+     "contractId": "CLK7",
+     "expiryDate": "2027-05-27",
+     "deliveryStart": "2027-05-27",
+     "deliveryEnd": "2027-06-10",
+     "multiplier": "1000",
+     "quantity": 1,
+     "price": "71",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLK7"
+    },
+    "carry": {
+     "spotPrice": "69",
+     "financingRate": "0.05",
+     "storageCostRate": "0.02",
+     "convenienceYield": "0.01",
+     "seasonalAdjustments": {
+      "near": "0",
+      "far": "0"
+     },
+     "sourceId": "carry-assumptions-v1"
+    },
+    "scenarios": [
+     {
+      "id": "steepen",
+      "nearPriceChange": "1",
+      "farPriceChange": "3"
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2026-12-30",
+     "far": "2026-12-29"
+    },
+    "maxPriceAgeDays": 2
+   },
+   "checks": [
+    {
+     "path": "priceFreshness.legs.near.status",
+     "expected": "fresh"
+    },
+    {
+     "path": "priceFreshness.legs.far",
+     "expected": {
+      "status": "stale",
+      "priceDate": "2026-12-29",
+      "ageDays": 3
+     }
+    },
+    {
+     "path": "priceFreshness.status",
+     "expected": "stale"
+    },
+    {
+     "path": "warnings",
+     "expected": [
+      "stale_source_observation"
+     ]
+    },
+    {
+     "path": "spreadPerUnit.exact",
+     "expected": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "positionValue.exact",
+     "expected": {
+      "numerator": "1000",
+      "denominator": "1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "only-prices-of-the-same-day",
+   "reference": "A limit of 0 days accepts a price of the valuation date, and 31 December is 1 day old.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "futures",
+    "underlyingId": "crude",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 5,
+    "near": {
+     "contractId": "CLH7",
+     "expiryDate": "2027-03-15",
+     "deliveryStart": "2027-03-15",
+     "deliveryEnd": "2027-03-31",
+     "multiplier": "1000",
+     "quantity": -1,
+     "price": "70",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLH7"
+    },
+    "far": {
+     "contractId": "CLK7",
+     "expiryDate": "2027-05-27",
+     "deliveryStart": "2027-05-27",
+     "deliveryEnd": "2027-06-10",
+     "multiplier": "1000",
+     "quantity": 1,
+     "price": "71",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLK7"
+    },
+    "carry": {
+     "spotPrice": "69",
+     "financingRate": "0.05",
+     "storageCostRate": "0.02",
+     "convenienceYield": "0.01",
+     "seasonalAdjustments": {
+      "near": "0",
+      "far": "0"
+     },
+     "sourceId": "carry-assumptions-v1"
+    },
+    "scenarios": [
+     {
+      "id": "steepen",
+      "nearPriceChange": "1",
+      "farPriceChange": "3"
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2026-12-31",
+     "far": "2027-01-01"
+    },
+    "maxPriceAgeDays": 0
+   },
+   "checks": [
+    {
+     "path": "priceFreshness.legs.near",
+     "expected": {
+      "status": "stale",
+      "priceDate": "2026-12-31",
+      "ageDays": 1
+     }
+    },
+    {
+     "path": "priceFreshness.legs.far",
+     "expected": {
+      "status": "fresh",
+      "priceDate": "2027-01-01",
+      "ageDays": 0
+     }
+    },
+    {
+     "path": "priceFreshness.status",
+     "expected": "stale"
+    }
+   ]
+  },
+  {
+   "id": "a-leap-day-counts",
+   "reference": "28 February 2028 to 1 March 2028 is 2 days. The expiries are again 73 and 146 days away, so the model values are those of option-calendar.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "option",
+    "underlyingId": "idx",
+    "valuationDate": "2028-03-01",
+    "rollDaysBeforeDelivery": 0,
+    "near": {
+     "contractId": "C100-Mar",
+     "expiryDate": "2028-05-13",
+     "multiplier": "100",
+     "quantity": -1,
+     "price": "3.5",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "quote-C100-Mar",
+     "optionType": "call",
+     "strike": "100",
+     "forward": "100",
+     "discountFactor": "1",
+     "volatility": "0.2"
+    },
+    "far": {
+     "contractId": "C100-May",
+     "expiryDate": "2028-07-25",
+     "multiplier": "100",
+     "quantity": 1,
+     "price": "5",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "quote-C100-May",
+     "optionType": "call",
+     "strike": "100",
+     "forward": "100",
+     "discountFactor": "1",
+     "volatility": "0.2"
+    },
+    "carry": null,
+    "scenarios": [
+     {
+      "id": "flat",
+      "forwardShift": "0",
+      "volShift": "0",
+      "daysForward": 0
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2028-02-28",
+     "far": "2028-02-29"
+    },
+    "maxPriceAgeDays": 1
+   },
+   "checks": [
+    {
+     "path": "priceFreshness.legs.near",
+     "expected": {
+      "status": "stale",
+      "priceDate": "2028-02-28",
+      "ageDays": 2
+     }
+    },
+    {
+     "path": "priceFreshness.legs.far",
+     "expected": {
+      "status": "fresh",
+      "priceDate": "2028-02-29",
+      "ageDays": 1
+     }
+    },
+    {
+     "path": "rollSchedule.daysUntilRoll",
+     "expected": 73
+    },
+    {
+     "path": "modelLegValuesPerUnit.near",
+     "expected": 3.567059172967988,
+     "absoluteTolerance": 1e-10
+    },
+    {
+     "path": "modelLegValuesPerUnit.far",
+     "expected": 5.042902884889491,
+     "absoluteTolerance": 1e-10
+    },
+    {
+     "path": "modelPositionValue",
+     "expected": 147.58437119215034,
+     "absoluteTolerance": 1e-08
+    }
+   ]
+  },
+  {
+   "id": "a-price-from-later",
+   "reference": "A price of 2 January cannot be known on 1 January.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "futures",
+    "underlyingId": "crude",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 5,
+    "near": {
+     "contractId": "CLH7",
+     "expiryDate": "2027-03-15",
+     "deliveryStart": "2027-03-15",
+     "deliveryEnd": "2027-03-31",
+     "multiplier": "1000",
+     "quantity": -1,
+     "price": "70",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLH7"
+    },
+    "far": {
+     "contractId": "CLK7",
+     "expiryDate": "2027-05-27",
+     "deliveryStart": "2027-05-27",
+     "deliveryEnd": "2027-06-10",
+     "multiplier": "1000",
+     "quantity": 1,
+     "price": "71",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLK7"
+    },
+    "carry": {
+     "spotPrice": "69",
+     "financingRate": "0.05",
+     "storageCostRate": "0.02",
+     "convenienceYield": "0.01",
+     "seasonalAdjustments": {
+      "near": "0",
+      "far": "0"
+     },
+     "sourceId": "carry-assumptions-v1"
+    },
+    "scenarios": [
+     {
+      "id": "steepen",
+      "nearPriceChange": "1",
+      "farPriceChange": "3"
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2027-01-01",
+     "far": "2027-01-02"
+    },
+    "maxPriceAgeDays": 3
+   },
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "PRICE_AFTER_VALUATION"
+    },
+    {
+     "path": "field",
+     "expected": "priceDates.far"
+    }
+   ]
+  },
+  {
+   "id": "total-variance-falls",
+   "reference": "0.4 x 0.4 x 73/365 = 0.032 and 0.2 x 0.2 x 146/365 = 0.016. The longer option would be worth less.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "option",
+    "underlyingId": "idx",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 0,
+    "near": {
+     "contractId": "C100-Mar",
+     "expiryDate": "2027-03-15",
+     "multiplier": "100",
+     "quantity": -1,
+     "price": "3.5",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "quote-C100-Mar",
+     "optionType": "call",
+     "strike": "100",
+     "forward": "100",
+     "discountFactor": "1",
+     "volatility": "0.4"
+    },
+    "far": {
+     "contractId": "C100-May",
+     "expiryDate": "2027-05-27",
+     "multiplier": "100",
+     "quantity": 1,
+     "price": "5",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "quote-C100-May",
+     "optionType": "call",
+     "strike": "100",
+     "forward": "100",
+     "discountFactor": "1",
+     "volatility": "0.2"
+    },
+    "carry": null,
+    "scenarios": [
+     {
+      "id": "flat",
+      "forwardShift": "0",
+      "volShift": "0",
+      "daysForward": 0
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2027-01-01",
+     "far": "2027-01-01"
+    },
+    "maxPriceAgeDays": 3
+   },
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "TOTAL_VARIANCE_FALLS"
+    },
+    {
+     "path": "field",
+     "expected": "near/far.volatility"
+    }
+   ]
+  },
+  {
+   "id": "total-variance-stays-equal",
+   "reference": "0.4 x 0.4 x 73/365 = 0.032 and 0.2 x 0.2 x 292/365 = 0.032. Equal is allowed, and no variance is left between the dates.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "option",
+    "underlyingId": "idx",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 0,
+    "near": {
+     "contractId": "C100-Mar",
+     "expiryDate": "2027-03-15",
+     "multiplier": "100",
+     "quantity": -1,
+     "price": "3.5",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "quote-C100-Mar",
+     "optionType": "call",
+     "strike": "100",
+     "forward": "100",
+     "discountFactor": "1",
+     "volatility": "0.4"
+    },
+    "far": {
+     "contractId": "C100-May",
+     "expiryDate": "2027-10-20",
+     "multiplier": "100",
+     "quantity": 1,
+     "price": "5",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "quote-C100-May",
+     "optionType": "call",
+     "strike": "100",
+     "forward": "100",
+     "discountFactor": "1",
+     "volatility": "0.2"
+    },
+    "carry": null,
+    "scenarios": [
+     {
+      "id": "flat",
+      "forwardShift": "0",
+      "volShift": "0",
+      "daysForward": 0
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2027-01-01",
+     "far": "2027-01-01"
+    },
+    "maxPriceAgeDays": 3
+   },
+   "checks": [
+    {
+     "path": "varianceOrder",
+     "expected": {
+      "status": "consistent",
+      "reason": null,
+      "forwardVariance": {
+       "numerator": "0",
+       "denominator": "1"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "different-forwards-are-not-compared",
+   "reference": "The forwards are 100 and 101, so the two options differ in more than time.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "option",
+    "underlyingId": "idx",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 0,
+    "near": {
+     "contractId": "C100-Mar",
+     "expiryDate": "2027-03-15",
+     "multiplier": "100",
+     "quantity": -1,
+     "price": "3.5",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "quote-C100-Mar",
+     "optionType": "call",
+     "strike": "100",
+     "forward": "100",
+     "discountFactor": "1",
+     "volatility": "0.4"
+    },
+    "far": {
+     "contractId": "C100-May",
+     "expiryDate": "2027-05-27",
+     "multiplier": "100",
+     "quantity": 1,
+     "price": "5",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "quote-C100-May",
+     "optionType": "call",
+     "strike": "100",
+     "forward": "101",
+     "discountFactor": "1",
+     "volatility": "0.2"
+    },
+    "carry": null,
+    "scenarios": [
+     {
+      "id": "flat",
+      "forwardShift": "0",
+      "volShift": "0",
+      "daysForward": 0
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2027-01-01",
+     "far": "2027-01-01"
+    },
+    "maxPriceAgeDays": 3
+   },
+   "checks": [
+    {
+     "path": "varianceOrder",
+     "expected": {
+      "status": "not_comparable",
+      "reason": "forwards_differ",
+      "forwardVariance": null
+     }
+    },
+    {
+     "path": "computationStatus",
+     "expected": "computed_provisional"
+    }
+   ]
+  },
+  {
+   "id": "the-price-dates-are-missing",
+   "reference": "Each price needs a date.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "futures",
+    "underlyingId": "crude",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 5,
+    "near": {
+     "contractId": "CLH7",
+     "expiryDate": "2027-03-15",
+     "deliveryStart": "2027-03-15",
+     "deliveryEnd": "2027-03-31",
+     "multiplier": "1000",
+     "quantity": -1,
+     "price": "70",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLH7"
+    },
+    "far": {
+     "contractId": "CLK7",
+     "expiryDate": "2027-05-27",
+     "deliveryStart": "2027-05-27",
+     "deliveryEnd": "2027-06-10",
+     "multiplier": "1000",
+     "quantity": 1,
+     "price": "71",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLK7"
+    },
+    "carry": {
+     "spotPrice": "69",
+     "financingRate": "0.05",
+     "storageCostRate": "0.02",
+     "convenienceYield": "0.01",
+     "seasonalAdjustments": {
+      "near": "0",
+      "far": "0"
+     },
+     "sourceId": "carry-assumptions-v1"
+    },
+    "scenarios": [
+     {
+      "id": "steepen",
+      "nearPriceChange": "1",
+      "farPriceChange": "3"
+     }
+    ],
+    "requestedAssurance": "none",
+    "maxPriceAgeDays": 3
+   },
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "INPUT_FIELDS"
+    },
+    {
+     "path": "field",
+     "expected": "calendar_spread"
+    }
+   ]
+  },
+  {
+   "id": "a-negative-age-limit",
+   "reference": "A limit cannot be below 0 days.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "futures",
+    "underlyingId": "crude",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 5,
+    "near": {
+     "contractId": "CLH7",
+     "expiryDate": "2027-03-15",
+     "deliveryStart": "2027-03-15",
+     "deliveryEnd": "2027-03-31",
+     "multiplier": "1000",
+     "quantity": -1,
+     "price": "70",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLH7"
+    },
+    "far": {
+     "contractId": "CLK7",
+     "expiryDate": "2027-05-27",
+     "deliveryStart": "2027-05-27",
+     "deliveryEnd": "2027-06-10",
+     "multiplier": "1000",
+     "quantity": 1,
+     "price": "71",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLK7"
+    },
+    "carry": {
+     "spotPrice": "69",
+     "financingRate": "0.05",
+     "storageCostRate": "0.02",
+     "convenienceYield": "0.01",
+     "seasonalAdjustments": {
+      "near": "0",
+      "far": "0"
+     },
+     "sourceId": "carry-assumptions-v1"
+    },
+    "scenarios": [
+     {
+      "id": "steepen",
+      "nearPriceChange": "1",
+      "farPriceChange": "3"
+     }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+     "near": "2027-01-01",
+     "far": "2027-01-01"
+    },
+    "maxPriceAgeDays": -1
+   },
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "INVALID_INTEGER"
+    },
+    {
+     "path": "field",
+     "expected": "maxPriceAgeDays"
+    }
+   ]
+  },
+  {
+   "id": "proof-required-blocked",
+   "reference": "No proof exists for this calculation.",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "futures",
+    "underlyingId": "crude",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 5,
+    "near": {
+     "contractId": "CLH7",
+     "expiryDate": "2027-03-15",
+     "deliveryStart": "2027-03-15",
+     "deliveryEnd": "2027-03-31",
+     "multiplier": "1000",
+     "quantity": -1,
+     "price": "70",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLH7"
+    },
+    "far": {
+     "contractId": "CLK7",
+     "expiryDate": "2027-05-27",
+     "deliveryStart": "2027-05-27",
+     "deliveryEnd": "2027-06-10",
+     "multiplier": "1000",
+     "quantity": 1,
+     "price": "71",
+     "priceBasis": "tradable_contract_price",
+     "sourceId": "settle-CLK7"
+    },
+    "carry": {
+     "spotPrice": "69",
+     "financingRate": "0.05",
+     "storageCostRate": "0.02",
+     "convenienceYield": "0.01",
+     "seasonalAdjustments": {
+      "near": "0",
+      "far": "0"
+     },
+     "sourceId": "carry-assumptions-v1"
+    },
+    "scenarios": [
+     {
+      "id": "steepen",
+      "nearPriceChange": "1",
+      "farPriceChange": "3"
+     }
+    ],
+    "requestedAssurance": "proof_required",
+    "priceDates": {
+     "near": "2027-01-01",
+     "far": "2027-01-01"
+    },
+    "maxPriceAgeDays": 3
+   },
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    }
+   ]
+  }
+ ]
+}

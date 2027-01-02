@@ -1,0 +1,253 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M24",
+  "version": "v2",
+  "title": "Management buyout: version 1.1.0 with a dated vesting schedule",
+  "registeredAt": "2027-01-01T21:18:36Z",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Does mbo-1.1.0 find the earned share of the award from its dates, and give the payouts of mbo-1.0.0 for that share?",
+    "rationale": "Version 1.0.0 took the earned share as a number. Nobody could see whether it fits the day of the exit."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, payout-reconciliation-residual-max, ownership-conservation-residual-max, vesting-recompute-mismatch-count, payout-recompute-mismatch-count, earlier-version-difference-count, reexecution-mismatch-count.",
+    "null": "At least one earned share or payout differs from the recomputation or from mbo-1.0.0."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against independent recomputation on public synthetic cases.",
+    "prohibited": [
+      "Any investment decision",
+      "Any statement on an employment contract or on tax"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "mbo-dated-vesting-110-2027-01-01",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed cases; no customer, market or personal data",
+        "snapshotSha256": "58f736a924146c21b68899ff6e7e222c4df24dfe04c18ac282dd29bba099c9af"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "v1 measured 1.0.0 on the nine first cases and passed. The hand-worked cases of this study were run once with 1.1.0 before registration, and all 55 checks held. The registered measures had not run."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "Every criterion, limit and metric of v1 is kept. Only the number of hand-derived checks follows the study.",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen mbo-dated-vesting-110-2027-01-01 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "payout-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "description": "max |sponsor + management common + management incentive - LBO equity proceeds| over computed cases and grid points",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "ownership-conservation-residual-max",
+      "unit": "ratio",
+      "description": "max |sum of common ownership shares - 1| over computed cases, exact rationals",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "vesting-recompute-mismatch-count",
+      "unit": "executions",
+      "description": "Over every execution that returns vestedPpm: vestedPpm differs from the sum of awardPpm of the awards with vestDate on or before the end of debt period exitPeriodCount, vestingAsOfDate differs from that day, or vestingSchedule differs from the supplied awards in order of date with vestedAtExit true exactly for those awards",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "payout-recompute-mismatch-count",
+      "unit": "executions",
+      "description": "Over every execution with computationStatus computed: an exact payout differs from the recomputation (incentive = max(0, equity proceeds - hurdle) x pool x earned share; the rest by paid-in common equity), or the posted payouts do not add up to the equity proceeds, or one of them is a whole unit or more away from its exact payout",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "earlier-version-difference-count",
+      "unit": "executions",
+      "description": "Over every execution that returns vestedPpm: the output differs from that of mbo-1.0.0 for the same input with the earned share in the place of the schedule. Only modelVersion, vestingAsOfDate and vestingSchedule are left out of the comparison",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "management-dilution",
+      "unit": "ratio",
+      "description": "headline maximum incentive share for half-vested-incentive",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "payout-breakpoint",
+      "unit": "USD minor units",
+      "description": "equity proceeds above which the incentive pays, the registered hurdle",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "sponsor-moic",
+      "unit": "ratio",
+      "description": "sponsor MOIC for half-vested-incentive",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "management-moic",
+      "unit": "ratio",
+      "description": "management MOIC for half-vested-incentive",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "vesting-sensitivity",
+      "unit": "USD minor units",
+      "description": "management incentive payout at vesting 1.0 minus at 0.0",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "earned-share-levels",
+      "unit": "levels",
+      "description": "Number of different earned shares over every computed execution",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent recomputation",
+      "source": "Hand derivation of the study, and an exact recomputation of the earned share, the payouts and their rounding from the inputs and the LBO equity proceeds, outside the engine. The LBO itself is measured by GF-M23."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 55,
+      "description": "Every hand-derived check of the frozen mbo-dated-vesting-110-2027-01-01 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "payout-reconciliation-residual-max",
+      "metricId": "payout-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max |sponsor + management common + management incentive - LBO equity proceeds| over computed cases and grid points",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "ownership-conservation-residual-max",
+      "metricId": "ownership-conservation-residual-max",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max |sum of common ownership shares - 1| over computed cases, exact rationals",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "vesting-recompute-mismatch-count",
+      "metricId": "vesting-recompute-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution that returns vestedPpm: vestedPpm differs from the sum of awardPpm of the awards with vestDate on or before the end of debt period exitPeriodCount, vestingAsOfDate differs from that day, or vestingSchedule differs from the supplied awards in order of date with vestedAtExit true exactly for those awards",
+      "basis": "exact_invariant",
+      "rationale": "The dated schedule is what 1.1.0 adds."
+    },
+    {
+      "id": "payout-recompute-mismatch-count",
+      "metricId": "payout-recompute-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution with computationStatus computed: an exact payout differs from the recomputation (incentive = max(0, equity proceeds - hurdle) x pool x earned share; the rest by paid-in common equity), or the posted payouts do not add up to the equity proceeds, or one of them is a whole unit or more away from its exact payout",
+      "basis": "exact_invariant",
+      "rationale": "A wrong earned share would move money between the sponsor and the managers."
+    },
+    {
+      "id": "earlier-version-difference-count",
+      "metricId": "earlier-version-difference-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution that returns vestedPpm: the output differs from that of mbo-1.0.0 for the same input with the earned share in the place of the schedule. Only modelVersion, vestingAsOfDate and vestingSchedule are left out of the comparison",
+      "basis": "exact_invariant",
+      "rationale": "1.1.0 replaces the supplied share with dates and may change nothing else."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one registered here. No variant is tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.13",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M24@v2",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic cases only: a passed criterion is not evidence of accuracy, utility or profit in use",
+    "Awards depend on dates only. Conditions on work, results or an early sale are not covered",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against v1.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "catalogueRevision": {
+    "plan": {
+      "path": "evaluation/gfm_protocols/plans/v2.GF-M24.json",
+      "sha256": "f33132bbd2fadb9fa758478b36debdcf29f215627e1e73e9614d6c23272c5399"
+    },
+    "supersedes": {
+      "path": "evaluation/gfm_protocols/GF-M24.json",
+      "version": "v1",
+      "sha256": "1cd846f0530ba75edf738468c27a2c59344b00f2cf9e1b2b3b0088c19d7308f8"
+    },
+    "change": "v1 measured mbo-1.0.0 (gefi_quant.mbo.mbo). This version measures mbo-1.1.0 (gefi_quant.mbo.mbo_dated_vesting), which takes the dates of the awards instead of the earned share. The owner allowed a plan to name a corrected version on 1 January 2027. v1 and its result stay as they are."
+  }
+}

@@ -1,0 +1,768 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M62",
+  "experimentVersion": "v2",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-fx-triangular-arbitrage-scanner",
+    "modelVersionId": "fx-triangular-cycle-1_1_0",
+    "module": "gefi_quant.fx_triangular_110",
+    "path": "services/quant-engine/gefi_quant/fx_triangular_110.py",
+    "version": "fx-triangular-cycle-1.1.0",
+    "entry": "gefi_quant.fx_triangular_110.fx_triangular",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-fx_triangular_110",
+      "sha256": "12276521cffd3d656ff7a18cf376ff15841072c8505cc52ac57e2cdd2bb6486f",
+      "mediaType": "text/x-python",
+      "bytes": 2736
+    }
+  },
+  "source": {
+    "revision": "01a22d90d30572c7f006fbed05cb0d53d6d93037",
+    "digest": "51e3d4dd4f19adb56e69b83f42c61a7cb1588844164137f811c4671de1329a4f"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "8aea2fa9fa061ed9c0a1c638a8a9ac5a46e7f877d85ed34cfff11a4c4c1c2868",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-fx-triangular-arbitrage-scanner",
+      "modelVersionId": "fx-triangular-cycle-1_1_0",
+      "sourceRevision": "01a22d90d30572c7f006fbed05cb0d53d6d93037",
+      "sourceDigest": "51e3d4dd4f19adb56e69b83f42c61a7cb1588844164137f811c4671de1329a4f",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-fx_triangular_110",
+        "sha256": "12276521cffd3d656ff7a18cf376ff15841072c8505cc52ac57e2cdd2bb6486f",
+        "mediaType": "text/x-python",
+        "bytes": 2736
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M62",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M62",
+        "experimentVersion": "v2",
+        "protocolSha256": "54d363d344495d0b31d64111d36e76fc816a75985564ca760b30db80ffac79e6",
+        "populationInputSha256": "aaf312c8a7e7e64457c4781820e6831f8cddd835a6c8ec77fe1d74b9ab157630",
+        "population": [
+          "consistent-round-trip",
+          "opportunity-and-size-limit",
+          "mid-inconsistency-not-executable",
+          "fees-remove-edge",
+          "stale-leg-rejected",
+          "partial-fill-residual",
+          "no-inverse-synthesis",
+          "two-decimals-hide-no-edge",
+          "four-decimals-keep-the-edge",
+          "one-coarse-quote-is-enough",
+          "worst-edge-equal-to-the-minimum",
+          "worst-edge-just-above-the-minimum",
+          "fees-and-rounding-together",
+          "the-other-way-round-pays-the-ask",
+          "no-edge-stays-no-edge",
+          "an-old-quote-is-named-first",
+          "a-price-finer-than-declared",
+          "the-precision-is-missing",
+          "proof-required-blocked"
+        ],
+        "referencePlanId": "fx-triangular-110-2027-01-01",
+        "producer": {
+          "module": "gefi_quant.fx_triangular_110",
+          "path": "services/quant-engine/gefi_quant/fx_triangular_110.py",
+          "version": "fx-triangular-cycle-1.1.0",
+          "entry": "gefi_quant.fx_triangular_110.fx_triangular",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/v2_gf_m62.py",
+          "sha256": "e9af54a600a67b0a4f3cbf07a47db0e5d0ba76c4d8d47bc102c2d9c530dfb99c",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_measures/gf_m62.py",
+              "sha256": "294399153b13bab5e6bb0bc35717b03c3c871186c06d99cee21edcdd5010255b"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        },
+        "protocolSelection": {
+          "module": "gfm_protocol_versions.py",
+          "sha256": "af1ca10f1099d423254db201db83b2d31d0fcadaa590a5c4d797825a663ff0da"
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M62",
+    "version": "v2",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "8aea2fa9fa061ed9c0a1c638a8a9ac5a46e7f877d85ed34cfff11a4c4c1c2868",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 62,
+        "description": "Every hand-derived check of the frozen fx-triangular-110-2027-01-01 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "cycle-economics-mismatch-count",
+        "metricId": "cycle-economics-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution: per cycle, the leg input and output amounts, grossFactorAfterFees, netBps, limitingStartNotional, executedStartNotional, finalAmount, netPnLStartCurrency and every partial-fill final amount, residual inventory and P&L excluding residual, compared as exact rationals with the independent recomputation from the quotes"
+      },
+      {
+        "id": "cycle-enumeration-mismatch-count",
+        "metricId": "cycle-enumeration-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose set of cycle paths differs from every ordered pair of other quoted currencies whose three legs are all directly quoted (no inverse or cross synthesis)"
+      },
+      {
+        "id": "classification-mismatch-count",
+        "metricId": "classification-mismatch-count",
+        "unit": "cycles",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Cycles whose quoteAgesMs, staleQuoteIds, status or latencySensitivity rows differ from the recomputation, plus executions whose opportunityCount or staleRejectionCount differ from the recomputed cycle statuses"
+      },
+      {
+        "id": "leg-chain-violation-count",
+        "metricId": "leg-chain-violation-count",
+        "unit": "legs",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Legs whose from/to do not follow the cycle path, whose input differs from the previous leg's output (or the executed notional for the first leg), or whose last output differs from finalAmount"
+      },
+      {
+        "id": "fee-monotonicity-violation-count",
+        "metricId": "fee-monotonicity-violation-count",
+        "unit": "grid steps",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Consecutive uniformFeeBps grid points at which the opportunity cycle's netBps does not strictly decrease, or at which a cycle is an opportunity at a higher fee but not at a lower one"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "no-inverse-synthesis and each registered refusal mutation whose errorCode differs from the registered code (NO_SUPPORTED_CYCLE for no-inverse-synthesis), or that returns cycles"
+      },
+      {
+        "id": "worst-edge-mismatch-count",
+        "metricId": "worst-edge-mismatch-count",
+        "unit": "cycles",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Cycles whose leastFavourableNetBps differs from the smallest edge over every combination of the highest and lowest price that the displayed bids and asks can stand for, as exact rationals, or whose status is not rejected_within_rounding exactly when the displayed edge is an opportunity and the worst edge is not above minNetBps, plus executions whose roundingRejectionCount differs"
+      },
+      {
+        "id": "rounded-market-opportunity-count",
+        "metricId": "rounded-market-opportunity-count",
+        "unit": "cycles",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Cycles called an opportunity in the roundedMarkets of the grid. Their prices before rounding allow no gain, so each such cycle would come from rounding alone"
+      },
+      {
+        "id": "precision-monotonicity-violation-count",
+        "metricId": "precision-monotonicity-violation-count",
+        "unit": "grid steps",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Consecutive entries of precisionSteps at which a worst edge decreases although the prices are known more exactly, or an opportunity becomes a rejection"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "0c4ee5544d6d8ec42159458aead48a03349c6a6aa4d5efb232c25fc160d5ab5e",
+  "attempt": {
+    "id": "GF-M62-attempt-1",
+    "runId": "GF-M62",
+    "manifestId": "8aea2fa9fa061ed9c0a1c638a8a9ac5a46e7f877d85ed34cfff11a4c4c1c2868",
+    "parentAttemptId": null,
+    "createdAt": "2027-01-01T22:20:03.202Z"
+  },
+  "receipt": {
+    "id": "GF-M62-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M62",
+    "attemptId": "GF-M62-attempt-1",
+    "manifestId": "8aea2fa9fa061ed9c0a1c638a8a9ac5a46e7f877d85ed34cfff11a4c4c1c2868",
+    "modelVersionId": "fx-triangular-cycle-1_1_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M62",
+      "sha256": "371a9fefee19c48e322de1a415b652af114d532dac898daa8c4712b15bfbaf57",
+      "mediaType": "application/json",
+      "bytes": 11742
+    },
+    "createdAt": "2027-01-01T22:22:08.061Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M62-result-1",
+    "experimentId": "GF-M62",
+    "experimentVersion": "v2",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M62",
+      "status": "passed",
+      "sourceRevision": "01a22d90d30572c7f006fbed05cb0d53d6d93037"
+    },
+    "attemptId": "GF-M62-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "8aea2fa9fa061ed9c0a1c638a8a9ac5a46e7f877d85ed34cfff11a4c4c1c2868",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "a17906ae72a0a7fc06a6a6a434725d11565f92ef71dc22739046ed21d35abaed",
+    "criteriaDigest": "0c4ee5544d6d8ec42159458aead48a03349c6a6aa4d5efb232c25fc160d5ab5e",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 62,
+        "unit": "checks",
+        "denominator": 62,
+        "interval": null
+      },
+      {
+        "id": "cycle-economics-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 228,
+        "interval": null
+      },
+      {
+        "id": "cycle-enumeration-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 114,
+        "interval": null
+      },
+      {
+        "id": "classification-mismatch-count",
+        "value": 0,
+        "unit": "cycles",
+        "denominator": 228,
+        "interval": null
+      },
+      {
+        "id": "leg-chain-violation-count",
+        "value": 0,
+        "unit": "legs",
+        "denominator": 684,
+        "interval": null
+      },
+      {
+        "id": "fee-monotonicity-violation-count",
+        "value": 0,
+        "unit": "grid steps",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 8,
+        "interval": null
+      },
+      {
+        "id": "reference-opportunity-count",
+        "value": 5,
+        "unit": "cycles",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "reference-max-net-bps",
+        "value": 240,
+        "unit": "basis points",
+        "denominator": 5,
+        "interval": null
+      },
+      {
+        "id": "opportunity-latency-headroom",
+        "value": 400,
+        "unit": "milliseconds",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "opportunity-breakeven-fee-grid-bps",
+        "value": 44,
+        "unit": "basis points",
+        "denominator": 7,
+        "interval": null
+      },
+      {
+        "id": "market-opportunity-rate",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-net-after-cost-margin",
+        "value": null,
+        "unit": "basis points",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-delay-sensitivity",
+        "value": null,
+        "unit": "milliseconds",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "worst-edge-mismatch-count",
+        "value": 0,
+        "unit": "cycles",
+        "denominator": 228,
+        "interval": null
+      },
+      {
+        "id": "rounded-market-opportunity-count",
+        "value": 0,
+        "unit": "cycles",
+        "denominator": 160,
+        "interval": null
+      },
+      {
+        "id": "precision-monotonicity-violation-count",
+        "value": 0,
+        "unit": "grid steps",
+        "denominator": 5,
+        "interval": null
+      },
+      {
+        "id": "reference-rounding-rejection-count",
+        "value": 4,
+        "unit": "cycles",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "rounded-market-phantom-edge-count",
+        "value": 77,
+        "unit": "cycles",
+        "denominator": 160,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 126,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M62-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2027-01-01T22:20:03.202Z",
+    "completedAt": "2027-01-01T22:22:08.061Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric market-delay-sensitivity has no value (protocol): unavailable: no venue timestamps or measured latency; latency is a caller-declared constant",
+      "metric market-net-after-cost-margin has no value (protocol): unavailable: no permitted quote, fee-schedule or execution data; synthetic fees are declared constants",
+      "metric market-opportunity-rate has no value (protocol): unavailable: no permitted, synchronized FX quote snapshot exists (#85); the population is hand-built synthetic quotes"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M62",
+    "experimentVersion": "v2",
+    "attemptId": "GF-M62-attempt-1",
+    "status": "passed",
+    "sourceRevision": "01a22d90d30572c7f006fbed05cb0d53d6d93037",
+    "manifestId": "8aea2fa9fa061ed9c0a1c638a8a9ac5a46e7f877d85ed34cfff11a4c4c1c2868",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "a17906ae72a0a7fc06a6a6a434725d11565f92ef71dc22739046ed21d35abaed",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 62,
+        "description": "Every hand-derived check of the frozen fx-triangular-110-2027-01-01 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "cycle-economics-mismatch-count",
+        "metricId": "cycle-economics-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution: per cycle, the leg input and output amounts, grossFactorAfterFees, netBps, limitingStartNotional, executedStartNotional, finalAmount, netPnLStartCurrency and every partial-fill final amount, residual inventory and P&L excluding residual, compared as exact rationals with the independent recomputation from the quotes"
+      },
+      {
+        "id": "cycle-enumeration-mismatch-count",
+        "metricId": "cycle-enumeration-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose set of cycle paths differs from every ordered pair of other quoted currencies whose three legs are all directly quoted (no inverse or cross synthesis)"
+      },
+      {
+        "id": "classification-mismatch-count",
+        "metricId": "classification-mismatch-count",
+        "unit": "cycles",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Cycles whose quoteAgesMs, staleQuoteIds, status or latencySensitivity rows differ from the recomputation, plus executions whose opportunityCount or staleRejectionCount differ from the recomputed cycle statuses"
+      },
+      {
+        "id": "leg-chain-violation-count",
+        "metricId": "leg-chain-violation-count",
+        "unit": "legs",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Legs whose from/to do not follow the cycle path, whose input differs from the previous leg's output (or the executed notional for the first leg), or whose last output differs from finalAmount"
+      },
+      {
+        "id": "fee-monotonicity-violation-count",
+        "metricId": "fee-monotonicity-violation-count",
+        "unit": "grid steps",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Consecutive uniformFeeBps grid points at which the opportunity cycle's netBps does not strictly decrease, or at which a cycle is an opportunity at a higher fee but not at a lower one"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "no-inverse-synthesis and each registered refusal mutation whose errorCode differs from the registered code (NO_SUPPORTED_CYCLE for no-inverse-synthesis), or that returns cycles"
+      },
+      {
+        "id": "worst-edge-mismatch-count",
+        "metricId": "worst-edge-mismatch-count",
+        "unit": "cycles",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Cycles whose leastFavourableNetBps differs from the smallest edge over every combination of the highest and lowest price that the displayed bids and asks can stand for, as exact rationals, or whose status is not rejected_within_rounding exactly when the displayed edge is an opportunity and the worst edge is not above minNetBps, plus executions whose roundingRejectionCount differs"
+      },
+      {
+        "id": "rounded-market-opportunity-count",
+        "metricId": "rounded-market-opportunity-count",
+        "unit": "cycles",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Cycles called an opportunity in the roundedMarkets of the grid. Their prices before rounding allow no gain, so each such cycle would come from rounding alone"
+      },
+      {
+        "id": "precision-monotonicity-violation-count",
+        "metricId": "precision-monotonicity-violation-count",
+        "unit": "grid steps",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Consecutive entries of precisionSteps at which a worst edge decreases although the prices are known more exactly, or an opportunity becomes a rejection"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 62,
+        "unit": "checks",
+        "denominator": 62,
+        "interval": null
+      },
+      {
+        "id": "cycle-economics-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 228,
+        "interval": null
+      },
+      {
+        "id": "cycle-enumeration-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 114,
+        "interval": null
+      },
+      {
+        "id": "classification-mismatch-count",
+        "value": 0,
+        "unit": "cycles",
+        "denominator": 228,
+        "interval": null
+      },
+      {
+        "id": "leg-chain-violation-count",
+        "value": 0,
+        "unit": "legs",
+        "denominator": 684,
+        "interval": null
+      },
+      {
+        "id": "fee-monotonicity-violation-count",
+        "value": 0,
+        "unit": "grid steps",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 8,
+        "interval": null
+      },
+      {
+        "id": "reference-opportunity-count",
+        "value": 5,
+        "unit": "cycles",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "reference-max-net-bps",
+        "value": 240,
+        "unit": "basis points",
+        "denominator": 5,
+        "interval": null
+      },
+      {
+        "id": "opportunity-latency-headroom",
+        "value": 400,
+        "unit": "milliseconds",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "opportunity-breakeven-fee-grid-bps",
+        "value": 44,
+        "unit": "basis points",
+        "denominator": 7,
+        "interval": null
+      },
+      {
+        "id": "market-opportunity-rate",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-net-after-cost-margin",
+        "value": null,
+        "unit": "basis points",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-delay-sensitivity",
+        "value": null,
+        "unit": "milliseconds",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "worst-edge-mismatch-count",
+        "value": 0,
+        "unit": "cycles",
+        "denominator": 228,
+        "interval": null
+      },
+      {
+        "id": "rounded-market-opportunity-count",
+        "value": 0,
+        "unit": "cycles",
+        "denominator": 160,
+        "interval": null
+      },
+      {
+        "id": "precision-monotonicity-violation-count",
+        "value": 0,
+        "unit": "grid steps",
+        "denominator": 5,
+        "interval": null
+      },
+      {
+        "id": "reference-rounding-rejection-count",
+        "value": 4,
+        "unit": "cycles",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "rounded-market-phantom-edge-count",
+        "value": 77,
+        "unit": "cycles",
+        "denominator": 160,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 126,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric market-delay-sensitivity has no value (protocol): unavailable: no venue timestamps or measured latency; latency is a caller-declared constant",
+      "metric market-net-after-cost-margin has no value (protocol): unavailable: no permitted quote, fee-schedule or execution data; synthetic fees are declared constants",
+      "metric market-opportunity-rate has no value (protocol): unavailable: no permitted, synchronized FX quote snapshot exists (#85); the population is hand-built synthetic quotes"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "371a9fefee19c48e322de1a415b652af114d532dac898daa8c4712b15bfbaf57"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M62.json",
+    "sha256": "371a9fefee19c48e322de1a415b652af114d532dac898daa8c4712b15bfbaf57",
+    "bytes": 11742,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M62\",\n  \"experimentVersion\": \"v2\",\n  \"issue\": 174,\n  \"modelDefinitionId\": \"model-fx-triangular-arbitrage-scanner\",\n  \"protocolSha256\": \"54d363d344495d0b31d64111d36e76fc816a75985564ca760b30db80ffac79e6\",\n  \"population\": {\n    \"study\": \"fx-triangular-110-2027-01-01\",\n    \"inputSha256\": \"aaf312c8a7e7e64457c4781820e6831f8cddd835a6c8ec77fe1d74b9ab157630\",\n    \"referenceCases\": 19,\n    \"modelExecutions\": 126\n  },\n  \"baseline\": {\n    \"kind\": \"independent_recomputation\",\n    \"source\": \"The recomputation of v1 from the quotes, with exact rationals. The worst edge is found apart from it: the smallest edge over every combination of the highest and lowest price that each displayed bid and ask can stand for.\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 62,\n      \"description\": \"Every hand-derived check of the frozen fx-triangular-110-2027-01-01 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"cycle-economics-mismatch-count\",\n      \"metricId\": \"cycle-economics-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution: per cycle, the leg input and output amounts, grossFactorAfterFees, netBps, limitingStartNotional, executedStartNotional, finalAmount, netPnLStartCurrency and every partial-fill final amount, residual inventory and P&L excluding residual, compared as exact rationals with the independent recomputation from the quotes\"\n    },\n    {\n      \"id\": \"cycle-enumeration-mismatch-count\",\n      \"metricId\": \"cycle-enumeration-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose set of cycle paths differs from every ordered pair of other quoted currencies whose three legs are all directly quoted (no inverse or cross synthesis)\"\n    },\n    {\n      \"id\": \"classification-mismatch-count\",\n      \"metricId\": \"classification-mismatch-count\",\n      \"unit\": \"cycles\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Cycles whose quoteAgesMs, staleQuoteIds, status or latencySensitivity rows differ from the recomputation, plus executions whose opportunityCount or staleRejectionCount differ from the recomputed cycle statuses\"\n    },\n    {\n      \"id\": \"leg-chain-violation-count\",\n      \"metricId\": \"leg-chain-violation-count\",\n      \"unit\": \"legs\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Legs whose from/to do not follow the cycle path, whose input differs from the previous leg's output (or the executed notional for the first leg), or whose last output differs from finalAmount\"\n    },\n    {\n      \"id\": \"fee-monotonicity-violation-count\",\n      \"metricId\": \"fee-monotonicity-violation-count\",\n      \"unit\": \"grid steps\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Consecutive uniformFeeBps grid points at which the opportunity cycle's netBps does not strictly decrease, or at which a cycle is an opportunity at a higher fee but not at a lower one\"\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"metricId\": \"controlled-refusal-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"no-inverse-synthesis and each registered refusal mutation whose errorCode differs from the registered code (NO_SUPPORTED_CYCLE for no-inverse-synthesis), or that returns cycles\"\n    },\n    {\n      \"id\": \"worst-edge-mismatch-count\",\n      \"metricId\": \"worst-edge-mismatch-count\",\n      \"unit\": \"cycles\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Cycles whose leastFavourableNetBps differs from the smallest edge over every combination of the highest and lowest price that the displayed bids and asks can stand for, as exact rationals, or whose status is not rejected_within_rounding exactly when the displayed edge is an opportunity and the worst edge is not above minNetBps, plus executions whose roundingRejectionCount differs\"\n    },\n    {\n      \"id\": \"rounded-market-opportunity-count\",\n      \"metricId\": \"rounded-market-opportunity-count\",\n      \"unit\": \"cycles\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Cycles called an opportunity in the roundedMarkets of the grid. Their prices before rounding allow no gain, so each such cycle would come from rounding alone\"\n    },\n    {\n      \"id\": \"precision-monotonicity-violation-count\",\n      \"metricId\": \"precision-monotonicity-violation-count\",\n      \"unit\": \"grid steps\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Consecutive entries of precisionSteps at which a worst edge decreases although the prices are known more exactly, or an opportunity becomes a rejection\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose canonical output differs on re-execution, or whose input was mutated\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"cycle-economics-mismatch-count\": \"passed\",\n    \"cycle-enumeration-mismatch-count\": \"passed\",\n    \"classification-mismatch-count\": \"passed\",\n    \"leg-chain-violation-count\": \"passed\",\n    \"fee-monotonicity-violation-count\": \"passed\",\n    \"controlled-refusal-mismatch-count\": \"passed\",\n    \"worst-edge-mismatch-count\": \"passed\",\n    \"rounded-market-opportunity-count\": \"passed\",\n    \"precision-monotonicity-violation-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/v2_gf_m62.py\",\n    \"sha256\": \"e9af54a600a67b0a4f3cbf07a47db0e5d0ba76c4d8d47bc102c2d9c530dfb99c\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_measures/gf_m62.py\",\n        \"sha256\": \"294399153b13bab5e6bb0bc35717b03c3c871186c06d99cee21edcdd5010255b\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 62.0,\n      \"unit\": \"checks\",\n      \"denominator\": 62,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cycle-economics-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 228,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cycle-enumeration-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 114,\n      \"interval\": null\n    },\n    {\n      \"id\": \"classification-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"cycles\",\n      \"denominator\": 228,\n      \"interval\": null\n    },\n    {\n      \"id\": \"leg-chain-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"legs\",\n      \"denominator\": 684,\n      \"interval\": null\n    },\n    {\n      \"id\": \"fee-monotonicity-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"grid steps\",\n      \"denominator\": 6,\n      \"interval\": null\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 8,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reference-opportunity-count\",\n      \"value\": 5.0,\n      \"unit\": \"cycles\",\n      \"denominator\": 15,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reference-max-net-bps\",\n      \"value\": 240.0,\n      \"unit\": \"basis points\",\n      \"denominator\": 5,\n      \"interval\": null\n    },\n    {\n      \"id\": \"opportunity-latency-headroom\",\n      \"value\": 400.0,\n      \"unit\": \"milliseconds\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"opportunity-breakeven-fee-grid-bps\",\n      \"value\": 44.0,\n      \"unit\": \"basis points\",\n      \"denominator\": 7,\n      \"interval\": null\n    },\n    {\n      \"id\": \"market-opportunity-rate\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"market-net-after-cost-margin\",\n      \"value\": null,\n      \"unit\": \"basis points\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"market-delay-sensitivity\",\n      \"value\": null,\n      \"unit\": \"milliseconds\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"worst-edge-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"cycles\",\n      \"denominator\": 228,\n      \"interval\": null\n    },\n    {\n      \"id\": \"rounded-market-opportunity-count\",\n      \"value\": 0.0,\n      \"unit\": \"cycles\",\n      \"denominator\": 160,\n      \"interval\": null\n    },\n    {\n      \"id\": \"precision-monotonicity-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"grid steps\",\n      \"denominator\": 5,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reference-rounding-rejection-count\",\n      \"value\": 4.0,\n      \"unit\": \"cycles\",\n      \"denominator\": 15,\n      \"interval\": null\n    },\n    {\n      \"id\": \"rounded-market-phantom-edge-count\",\n      \"value\": 77.0,\n      \"unit\": \"cycles\",\n      \"denominator\": 160,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 126,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"market-delay-sensitivity\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no venue timestamps or measured latency; latency is a caller-declared constant\"\n    },\n    \"market-net-after-cost-margin\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted quote, fee-schedule or execution data; synthetic fees are declared constants\"\n    },\n    \"market-opportunity-rate\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted, synchronized FX quote snapshot exists (#85); the population is hand-built synthetic quotes\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}
