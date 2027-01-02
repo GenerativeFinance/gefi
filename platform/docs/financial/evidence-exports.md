@@ -48,6 +48,13 @@ pnpm evidence:reproduce export.tar
 records, runs the model again and compares the output. It needs the interpreter the original run used to answer `identical`. A file missing
 from the checkout is refused by name.
 
+A run made by the API image used that image's Python. To get `identical`, recalculate inside the same image:
+
+```sh
+docker run --rm --network none -v "$PWD:/checkout:ro" -v "$PWD/export.tar:/export.tar:ro" -w /checkout --entrypoint node <api-image> \
+  apps/api/node_modules/tsx/dist/cli.mjs scripts/evidence-reproduce.mts /export.tar --python /usr/local/bin/python3.12
+```
+
 Someone with access to the project can name the run instead of a file:
 
 ```sh

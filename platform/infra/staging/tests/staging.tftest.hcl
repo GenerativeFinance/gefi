@@ -98,6 +98,8 @@ run "runtime" {
       GEFI_AUTH_ORIGIN           = "https://auth.staging.example.test"
       QUANT_ENGINE_URL           = "http://127.0.0.1:8090"
       ZK_VERIFIER_URL            = "http://127.0.0.1:8092"
+      GEFI_VALUATION_PYTHON      = "/usr/local/bin/python3.12"
+      GEFI_SOURCE_ROOT           = "/app"
     }
     error_message = "The API must start in staging mode with every setting that mode requires."
   }

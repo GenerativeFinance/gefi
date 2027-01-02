@@ -131,6 +131,6 @@ To remove staging, set `deletion_protection` and `deletion_protection_enabled` t
 - **Emergency access.** The database has no public address. Whether Cloud SQL Studio reaches it is unconfirmed; otherwise
   an operator needs a temporary machine inside the network.
 - **`gefi-auth`** has no public address that the relay could call (#61).
-- **The web application** does not send a Cloudflare Access service token yet.
-- **Model runs that need Python** cannot run in the API image yet (#1284).
+- **The first organisation and its owner.** The API does not start until the organisation exists, and nobody can sign in until it has
+  an owner. Both are still added by hand, as in [Persistence](../../docs/persistence.md). No job does it yet.
 - **Demo workers.** The quant and verifier services start only in demo mode and must not be used for financial decisions.

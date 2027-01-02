@@ -48,6 +48,20 @@ Promise.all([ask('quant', 8090), ask('verifier', 8092)]).then(() => process.exit
 """
 
 
+def round_pack_cases() -> list[dict]:
+    """The frozen inputs of the venture round pack and the digest of each recorded output (#1279)."""
+    frozen = json.loads((PLATFORM / "packages/db/tests/fixtures/venture-round-pack.json").read_text())
+    versions = {"GF-M31": "startup-1_0_0", "GF-M32": "vc-valuation-1_0_0", "GF-M38": "runway-1_0_0"}
+    assert set(frozen) == set(versions), sorted(frozen)
+    cases = []
+    for experiment, record in frozen.items():
+        source = json.loads((PLATFORM / record["input"]).read_text())
+        if record["case"] is not None:
+            source = next(case for case in source["cases"] if case["id"] == record["case"])
+        cases.append({"version": versions[experiment], "input": source["input"], "outputSha256": record["outputSha256"]})
+    return cases
+
+
 def explain_failure(compose: list[str], run, say=print) -> None:
     """Say in the job log what the stack looked like when the test failed (#2350). It never changes the result: the test has failed already."""
     questions = {
@@ -89,10 +103,10 @@ def main() -> int:
     compose = ["docker", "compose", "--project-name", project, "--file", str(PLATFORM / "infra/docker/docker-compose.yml")]
     record = {"status": "not_run", "sourceRevision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=PLATFORM, text=True).strip(), "project": project, "steps": []}
 
-    def command(name: str, arguments: list[str], *, expected_error: str | None = None, timeout: int = 120) -> str:
+    def command(name: str, arguments: list[str], *, expected_error: str | None = None, timeout: int = 120, stdin: str | None = None) -> str:
         print(f"{name}: starting", flush=True)
         start = time.monotonic()
-        result = subprocess.run(arguments, cwd=PLATFORM, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
+        result = subprocess.run(arguments, cwd=PLATFORM, input=stdin, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
         (output / f"{name}.txt").write_text(result.stdout)
         passed = result.returncode == 0 if expected_error is None else result.returncode != 0 and expected_error in result.stdout
         record["steps"].append({"name": name, "status": "passed" if passed else "failed", "exitCode": result.returncode, "expectedError": expected_error, "elapsedSeconds": round(time.monotonic() - start, 3)})
@@ -185,6 +199,11 @@ def main() -> int:
         for service, interpreter in (("api", "node"), ("web", "node"), ("quant", "python")):
             command(f"no-shell-or-installer-{service}", compose + ["exec", "-T", service, interpreter, "-e" if interpreter == "node" else "-c",
                                                                       looks[interpreter] % json.dumps(extra)])
+        # The API starts the models itself, so its image needs their interpreter and files: three real runs, as staging starts them.
+        cases = round_pack_cases()
+        ran = command("api-round-pack-models", compose + ["exec", "-T", "api", "node", "node_modules/tsx/dist/cli.mjs", "scripts/check-model-runtime.mts", "--run"],
+                      stdin=json.dumps(cases))
+        assert json.loads(ran.splitlines()[-1])["ran"] == [case["version"] for case in cases]
         command("container-dns-and-quant", compose + ["exec", "-T", "api", "node", "-e", """
           (async()=>{
             const q=await fetch('http://quant:8090/v1/models/demo/calculations',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({modelId:'demo',scenarioId:'base',assumptions:[{key:'cash_on_hand',value:1000000,unit:'currency'},{key:'monthly_burn',value:100000,unit:'currency'},{key:'monthly_revenue',value:50000,unit:'currency'}]})});

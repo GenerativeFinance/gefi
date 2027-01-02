@@ -28,6 +28,7 @@ resource "google_cloud_run_v2_worker_pool" "api" {
       command = ["node"]
       args    = ["--input-type=module", "--eval", file("${path.module}/start-api.mjs")]
       resources { limits = { cpu = "1", memory = "2Gi" } }
+      # The last two name what the image holds for models (Dockerfile.api). Without them every model run is refused.
       dynamic "env" {
         for_each = {
           NODE_ENV                   = "production"
@@ -41,6 +42,8 @@ resource "google_cloud_run_v2_worker_pool" "api" {
           GEFI_AUTH_ORIGIN           = "https://${var.auth_host}"
           QUANT_ENGINE_URL           = "http://127.0.0.1:8090"
           ZK_VERIFIER_URL            = "http://127.0.0.1:8092"
+          GEFI_VALUATION_PYTHON      = "/usr/local/bin/python3.12"
+          GEFI_SOURCE_ROOT           = "/app"
         }
         content {
           name  = env.key

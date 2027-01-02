@@ -1049,6 +1049,7 @@ def dockerfile_facts(text):
     contents |= {"first_party_source"} if inventory.dockerfile_copies(text) else set()
     contents |= {"rust_binary"} if re.search(r"\bcargo build\b", body) else set()
     contents |= {"python_runtime"} if runtime.startswith("python:") or bases[0].startswith("python:") and re.search(r"^COPY --from=\S+ /usr/local /usr/local$", body, re.M) else set()
+    contents |= {"python_runtime"} if re.search(r"^COPY --from=model-python /model-python/ /$", body, re.M) else set()  # the API image's trimmed CPython
     contents |= {"node_runtime"} if runtime.startswith("node:") or re.search(r"^COPY --from=\S+ /usr/local/bin/node ", body, re.M) else set()
     return {"bases": bases, "digestPinnedBases": all("@sha256:" in base for base in bases if base != "scratch"), "contents": sorted(contents),
             "copiesRustToolchain": "rust-toolchain.toml" in body}
