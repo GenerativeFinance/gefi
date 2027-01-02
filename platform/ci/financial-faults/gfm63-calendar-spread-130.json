@@ -1,0 +1,116 @@
+{
+  "model": "GF-M63",
+  "module": "gefi_quant/calendar_spread_130.py",
+  "producerVersion": "calendar-spread-1.3.0",
+  "note": "Rules that this version adds. The rest is in the versions it calls.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "calendar_spread_130.py",
+      "old": "METHOD = 'closed_form",
+      "new": "METHOD = 'closed_form",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "undiscounted",
+      "rule": "delta and vega are discounted",
+      "file": "calendar_spread_130.py",
+      "old": "* discount * forward",
+      "new": "* forward",
+      "expectedFailingTests": [
+        "test_calendar_spread_130_study.CalendarSpread130Study.test_every_hand_check_holds",
+        "test_revised_version_limits.CalendarDelta.test_a_call_less_a_put_moves_with_the_discounted_forward"
+      ]
+    },
+    {
+      "id": "call-as-put",
+      "rule": "a call gains when the forward rises",
+      "file": "calendar_spread_130.py",
+      "old": "if leg['optionType'] == 'call'",
+      "new": "if False",
+      "expectedFailingTests": [
+        "test_revised_version_limits.CalendarDelta.test_a_call_less_a_put_moves_with_the_discounted_forward"
+      ]
+    },
+    {
+      "id": "put-as-call",
+      "rule": "a put loses when the forward rises",
+      "file": "calendar_spread_130.py",
+      "old": "if leg['optionType'] == 'call'",
+      "new": "if True",
+      "expectedFailingTests": [
+        "test_calendar_spread_130_study.CalendarSpread130Study.test_every_hand_check_holds",
+        "test_revised_version_limits.CalendarDelta.test_a_call_less_a_put_moves_with_the_discounted_forward"
+      ]
+    },
+    {
+      "id": "whole-vega",
+      "rule": "vega is for one point of volatility",
+      "file": "calendar_spread_130.py",
+      "old": "/ math.sqrt(2 * math.pi) / 100",
+      "new": "/ math.sqrt(2 * math.pi)",
+      "expectedFailingTests": [
+        "test_calendar_spread_130_study.CalendarSpread130Study.test_every_hand_check_holds",
+        "test_calendar_spread_130_study.CalendarSpread130Study.test_the_old_step_lost_a_quarter_of_the_vega_below_its_size"
+      ]
+    },
+    {
+      "id": "no-root-of-time",
+      "rule": "vega grows with the root of time",
+      "file": "calendar_spread_130.py",
+      "old": "worth * root * math.exp",
+      "new": "worth * math.exp",
+      "expectedFailingTests": [
+        "test_calendar_spread_130_study.CalendarSpread130Study.test_every_hand_check_holds",
+        "test_calendar_spread_130_study.CalendarSpread130Study.test_the_old_step_lost_a_quarter_of_the_vega_below_its_size"
+      ]
+    },
+    {
+      "id": "half-variance-sign",
+      "rule": "d1 adds half of the variance",
+      "file": "calendar_spread_130.py",
+      "old": "+ deviation / 2",
+      "new": "- deviation / 2",
+      "expectedFailingTests": [
+        "test_calendar_spread_130_study.CalendarSpread130Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "year-of-360-days",
+      "rule": "a year has 365 days",
+      "file": "calendar_spread_130.py",
+      "old": ".days / 365",
+      "new": ".days / 360",
+      "expectedFailingTests": [
+        "test_calendar_spread_130_study.CalendarSpread130Study.test_every_hand_check_holds",
+        "test_calendar_spread_130_study.CalendarSpread130Study.test_the_old_step_lost_a_quarter_of_the_vega_below_its_size"
+      ]
+    },
+    {
+      "id": "near-leg-only",
+      "rule": "both legs count",
+      "file": "calendar_spread_130.py",
+      "old": "for name in ('near', 'far')",
+      "new": "for name in ('near',)",
+      "expectedFailingTests": [
+        "test_calendar_spread_130_study.CalendarSpread130Study.test_a_call_and_a_put_differ_by_the_forward",
+        "test_calendar_spread_130_study.CalendarSpread130Study.test_every_hand_check_holds",
+        "test_calendar_spread_130_study.CalendarSpread130Study.test_the_old_step_lost_a_quarter_of_the_vega_below_its_size",
+        "test_revised_version_limits.CalendarDelta.test_a_call_less_a_put_moves_with_the_discounted_forward"
+      ]
+    },
+    {
+      "id": "futures-too",
+      "rule": "a future keeps the sensitivities of the earlier version",
+      "file": "calendar_spread_130.py",
+      "old": "or c['contractType'] != 'option'",
+      "new": "",
+      "expectedFailingTests": [
+        "test_calendar_spread_130_study.CalendarSpread130Study.test_every_hand_check_holds",
+        "test_calendar_spread_130_study.CalendarSpread130Study.test_only_the_two_sensitivities_of_options_differ_from_the_earlier_version",
+        "test_calendar_spread_130_study.CalendarSpread130Study.test_the_old_step_lost_a_quarter_of_the_vega_below_its_size"
+      ]
+    }
+  ]
+}

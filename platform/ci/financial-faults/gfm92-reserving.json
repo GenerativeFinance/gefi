@@ -1,0 +1,171 @@
+{
+  "model": "GF-M92",
+  "module": "gefi_quant/reserving.py",
+  "producerVersion": "reserving-1.0.1",
+  "note": "Amounts of reserving-1.0.1, which reserving-1.1.0 calls.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "reserving.py",
+      "old": "'reserving-1.0.1'",
+      "new": "'reserving-1.0.1'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "later-cell",
+      "rule": "a cell from after the valuation date is refused",
+      "file": "reserving.py",
+      "old": "if value is not None and when > cutoff:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_reserving.ReservingTests.test_dates_units_invalid_configurations_and_immutability",
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "fall-without-reason",
+      "rule": "claims fall only with a recorded recovery",
+      "file": "reserving.py",
+      "old": "if recoveries.get(key) != -v:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "unused-recovery",
+      "rule": "every recovery belongs to a fall",
+      "file": "reserving.py",
+      "old": "if used_recoveries != set(recoveries):",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_revised_version_limits.ReservingLimits.test_recoveries"
+      ]
+    },
+    {
+      "id": "average-of-ratios",
+      "rule": "a factor is a ratio of sums",
+      "file": "reserving.py",
+      "old": "F(numer,denom) if denom else None",
+      "new": "sum(F(b,a) for _,a,b in pairs)/len(pairs) if denom else None",
+      "expectedFailingTests": [
+        "test_reserving.ReservingTests.test_independent_reference_complete_replay",
+        "test_reserving.ReservingTests.test_recoveries_and_zero_denominators_are_explicit",
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "override-ignored",
+      "rule": "a chosen factor replaces the observed one",
+      "file": "reserving.py",
+      "old": "overrides.get(ages[j],observed)",
+      "new": "observed",
+      "expectedFailingTests": [
+        "test_reserving.ReservingTests.test_independent_reference_complete_replay",
+        "test_reserving.ReservingTests.test_tail_overrides_prior_and_missing_assumptions",
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds",
+        "test_revised_version_limits.ReservingLimits.test_overrides"
+      ]
+    },
+    {
+      "id": "tail-ignored",
+      "rule": "the tail is part of the development",
+      "file": "reserving.py",
+      "old": "cdf=tail",
+      "new": "cdf=F(1)",
+      "expectedFailingTests": [
+        "test_reserving.ReservingTests.test_independent_reference_complete_replay",
+        "test_reserving.ReservingTests.test_tail_overrides_prior_and_missing_assumptions",
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds",
+        "test_revised_version_limits.ReservingLimits.test_bornhuetter_ferguson_needs_a_development_of_at_least_one"
+      ]
+    },
+    {
+      "id": "newest-cell",
+      "rule": "the newest cell equals the balance",
+      "file": "reserving.py",
+      "old": "elif row[latest] != (paid if c['basis']=='paid' else reported):",
+      "new": "elif False:",
+      "expectedFailingTests": [
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "expected-amount-in-full",
+      "rule": "only the open part of the expected amount is added",
+      "file": "reserving.py",
+      "old": "prior*(1-1/cdf)",
+      "new": "prior",
+      "expectedFailingTests": [
+        "test_reserving.ReservingTests.test_independent_paid_and_incurred_bf",
+        "test_reserving.ReservingTests.test_independent_reference_complete_replay",
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "bf-below-one",
+      "rule": "Bornhuetter-Ferguson needs a development of at least one",
+      "file": "reserving.py",
+      "old": " or cdf<1",
+      "new": "",
+      "expectedFailingTests": [
+        "test_revised_version_limits.ReservingLimits.test_bornhuetter_ferguson_needs_a_development_of_at_least_one"
+      ]
+    },
+    {
+      "id": "paid-above-reported",
+      "rule": "paid claims are part of the reported ones",
+      "file": "reserving.py",
+      "old": "if paid is not None and reported is not None and paid>reported:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_revised_version_limits.ReservingLimits.test_paid_is_not_above_reported"
+      ]
+    },
+    {
+      "id": "round-down",
+      "rule": "amounts are rounded half to even",
+      "file": "reserving.py",
+      "old": "ultimate=posted(raw)",
+      "new": "ultimate=raw.numerator//raw.denominator",
+      "expectedFailingTests": [
+        "test_reserving.ReservingTests.test_half_even_per_cohort_and_negative_ibnr_not_clipped",
+        "test_reserving.ReservingTests.test_independent_paid_and_incurred_bf",
+        "test_reserving.ReservingTests.test_independent_reference_complete_replay",
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "total-of-some",
+      "rule": "a total needs every year",
+      "file": "reserving.py",
+      "old": "if len(computed)==n:",
+      "new": "if computed:",
+      "expectedFailingTests": [
+        "test_reserving.ReservingTests.test_cumulative_incremental_conversion_and_missing_cells",
+        "test_reserving.ReservingTests.test_independent_reference_complete_replay",
+        "test_reserving.ReservingTests.test_recoveries_and_zero_denominators_are_explicit",
+        "test_reserving.ReservingTests.test_tail_overrides_prior_and_missing_assumptions",
+        "test_reserving_110.Reserving110.test_every_amount_is_that_of_the_earlier_version",
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds",
+        "test_revised_version_limits.ReservingLimits.test_a_balance_that_is_not_known_stays_unknown",
+        "test_revised_version_limits.ReservingLimits.test_claims_to_date_never_fall_below_zero"
+      ]
+    },
+    {
+      "id": "ibnr-from-paid",
+      "rule": "IBNR is measured from the reported claims",
+      "file": "reserving.py",
+      "old": "checked(ultimate-reported)",
+      "new": "checked(ultimate-paid)",
+      "expectedFailingTests": [
+        "test_reserving.ReservingTests.test_half_even_per_cohort_and_negative_ibnr_not_clipped",
+        "test_reserving.ReservingTests.test_independent_chain_ladder_factors_and_liability_bridge",
+        "test_reserving.ReservingTests.test_independent_paid_and_incurred_bf",
+        "test_reserving.ReservingTests.test_independent_reference_complete_replay",
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds"
+      ]
+    }
+  ]
+}
