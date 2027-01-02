@@ -1,0 +1,717 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M18",
+  "experimentVersion": "v2",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-esg-materiality-scorer",
+    "modelVersionId": "esg-materiality-1_2_0",
+    "module": "gefi_quant.esg_materiality_120",
+    "path": "services/quant-engine/gefi_quant/esg_materiality_120.py",
+    "version": "esg-materiality-1.2.0",
+    "entry": "gefi_quant.esg_materiality_120.esg_materiality",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-esg_materiality_120",
+      "sha256": "511a425eb013f33248eaadd1e8a6f0a2102c3867bcf73327a603d2e7dbca5837",
+      "mediaType": "text/x-python",
+      "bytes": 4687
+    }
+  },
+  "source": {
+    "revision": "9f91217c98d9387c05b634aca6186ca61d1b6a34",
+    "digest": "053e975157f7c37919f4df999970020d7b77d979d3612e0831ee5f9989498e21"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "db4baaf820e017bfd4dd49a64b86a9fab0512744249a1cd9b8e96ab1f900adee",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-esg-materiality-scorer",
+      "modelVersionId": "esg-materiality-1_2_0",
+      "sourceRevision": "9f91217c98d9387c05b634aca6186ca61d1b6a34",
+      "sourceDigest": "053e975157f7c37919f4df999970020d7b77d979d3612e0831ee5f9989498e21",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-esg_materiality_120",
+        "sha256": "511a425eb013f33248eaadd1e8a6f0a2102c3867bcf73327a603d2e7dbca5837",
+        "mediaType": "text/x-python",
+        "bytes": 4687
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M18",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M18",
+        "experimentVersion": "v2",
+        "protocolSha256": "1c0be35f89a63603c6cc62a0d0d7ff2cda6f891e54b5d57492b004484925cf83",
+        "populationInputSha256": "762e769dcb76e5f4ea0a2449c7c90db4238fd0ce47e5b30b150c2cca38a868a8",
+        "population": [
+          "reference-double-materiality",
+          "both-axes-rule",
+          "supplied-unit-factor",
+          "conflicting-endpoints-ambiguous",
+          "reviewer-agreement-kappa",
+          "weights-not-one-rejected",
+          "cross-axis-citation-rejected",
+          "proof-required-blocked",
+          "two_topics_with_equal_scores",
+          "equal_at_every_weight",
+          "one_source_contradicts_itself",
+          "two_sources_contradict_each_other",
+          "equal_values_in_two_units",
+          "a_claim_against_the_numbers",
+          "a_claim_that_depends_on_the_value",
+          "a_claim_with_one_number",
+          "evidence_that_is_left_out",
+          "a_side_without_evidence",
+          "two_reviewers",
+          "without_weights",
+          "two_factors_for_one_unit",
+          "proof_required_blocked"
+        ],
+        "referencePlanId": "esg-materiality-120-2027-01-01",
+        "producer": {
+          "module": "gefi_quant.esg_materiality_120",
+          "path": "services/quant-engine/gefi_quant/esg_materiality_120.py",
+          "version": "esg-materiality-1.2.0",
+          "entry": "gefi_quant.esg_materiality_120.esg_materiality",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/v2_gf_m18.py",
+          "sha256": "986d48019bc80e22bab267f6419472a839dd7edc07e55ca30c7b6fcf88462ebb",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        },
+        "protocolSelection": {
+          "module": "gfm_protocol_versions.py",
+          "sha256": "af1ca10f1099d423254db201db83b2d31d0fcadaa590a5c4d797825a663ff0da"
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M18",
+    "version": "v2",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "db4baaf820e017bfd4dd49a64b86a9fab0512744249a1cd9b8e96ab1f900adee",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 68,
+        "description": "Every hand-derived check of the frozen esg-materiality-120-2027-01-01 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "version-and-scope-violation-count",
+        "metricId": "version-and-scope-violation-count",
+        "unit": "items",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points): taxonomy id/version and framework id/version/combination/scaleMax/materialityThreshold differing from the inputs; applicableTopics differing from the supplied topics whose industries contain * or boundary.industry; excludedEvidence differing from the recomputed (evidenceId, reason) set (topic_not_applicable_to_industry, then outside_reporting_boundary, then unit_inconsistent); and any excluded evidence id appearing in a topic axis evidenceIds or flag"
+      },
+      {
+        "id": "unit-consistency-violation-count",
+        "metricId": "unit-consistency-violation-count",
+        "unit": "measurements",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points), in-scope measurements misclassified: a measurement whose unit is neither the taxonomy canonical unit of its metric nor converted by a supplied (from, to) factor must appear in unitErrors and be excluded as unit_inconsistent, and every other in-scope measurement must not; plus conflicting_measurements flag values differing from value * supplied factor (exact rationals) of the cited evidence"
+      },
+      {
+        "id": "missing-evidence-violation-count",
+        "metricId": "missing-evidence-violation-count",
+        "unit": "topic axes",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points), per applicable topic: an axis with no recomputed in-scope evidence whose status is not insufficient_evidence or whose material is not null; and a topic whose material or determination differs from the framework combination recomputed with three-valued logic (either_axis: true if any true, false if both false, else unknown; both_axes: false if any false, true if both true, else unknown; financial_only/impact_only: that axis), so that no topic becomes not_material by omission"
+      },
+      {
+        "id": "aggregation-recomputation-mismatch-count",
+        "metricId": "aggregation-recomputation-mismatch-count",
+        "unit": "items",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points), exact-rational recomputations that disagree with the output: per assessed axis the median of reviewer scores and material = median >= materialityThreshold; per reviewer pair with shared items the exact agreement share and Cohen kappa over categories 0..scaleMax (null when expected agreement is 1); sourceCoverage per axis = applicable topics with evidence on that axis / applicable topics; composite scores w*financial + (1-w)*impact over topics assessed on both axes, ranks as 1 plus the number of topics with a higher score, so that equal scores share a rank, and rank changes at w -/+ sensitivityDelta within [0,1]"
+      },
+      {
+        "id": "unsupported-emission-count",
+        "metricId": "unsupported-emission-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions over every execution (reference cases and grid points) that return computationStatus computed although requestedAssurance is proof_required (must be blocked with code UNSUPPORTED_CAPABILITY), framework weights do not sum to one, or an assessment cites evidence that is not in scope or belongs to another topic or axis"
+      },
+      {
+        "id": "same-measure-conflict-mismatch-count",
+        "metricId": "same-measure-conflict-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution: the conflicting_measurements flags differ from one flag for each pair of in-scope measurements of one metric and one date whose values in the taxonomy unit differ, with both evidence ids in ascending order, both exact values in that order, the unit, and sameSource true exactly when both come from one sourceId"
+      },
+      {
+        "id": "list-order-change-count",
+        "metricId": "list-order-change-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution: the output changes when the lists evidence, assessments, unitConversions and taxonomy.topics are all reversed. Only configurationSha256 is left out of this comparison, because it is the digest of the input with its lists in their order"
+      },
+      {
+        "id": "name-decides-rank-count",
+        "metricId": "name-decides-rank-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution with a composite score: the scores and ranks by topic change when every topic id is replaced by one that sorts in the reverse order, after translating the ids back"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "15bb6b5b21939a72e9e568e02af18ee62229735a68343745440a348b9ea914c0",
+  "attempt": {
+    "id": "GF-M18-attempt-1",
+    "runId": "GF-M18",
+    "manifestId": "db4baaf820e017bfd4dd49a64b86a9fab0512744249a1cd9b8e96ab1f900adee",
+    "parentAttemptId": null,
+    "createdAt": "2027-01-01T23:32:30.189Z"
+  },
+  "receipt": {
+    "id": "GF-M18-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M18",
+    "attemptId": "GF-M18-attempt-1",
+    "manifestId": "db4baaf820e017bfd4dd49a64b86a9fab0512744249a1cd9b8e96ab1f900adee",
+    "modelVersionId": "esg-materiality-1_2_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M18",
+      "sha256": "c01478d483608b2483d3df59b571b7b46777627756a54a3e400ddd5cc2f7a16a",
+      "mediaType": "application/json",
+      "bytes": 11808
+    },
+    "createdAt": "2027-01-01T23:34:08.200Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M18-result-1",
+    "experimentId": "GF-M18",
+    "experimentVersion": "v2",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M18",
+      "status": "passed",
+      "sourceRevision": "9f91217c98d9387c05b634aca6186ca61d1b6a34"
+    },
+    "attemptId": "GF-M18-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "db4baaf820e017bfd4dd49a64b86a9fab0512744249a1cd9b8e96ab1f900adee",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "f57f7c412948952b146543876b828492cc92e19843107060055ef9a06091966d",
+    "criteriaDigest": "15bb6b5b21939a72e9e568e02af18ee62229735a68343745440a348b9ea914c0",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 68,
+        "unit": "checks",
+        "denominator": 68,
+        "interval": null
+      },
+      {
+        "id": "version-and-scope-violation-count",
+        "value": 0,
+        "unit": "items",
+        "denominator": 780,
+        "interval": null
+      },
+      {
+        "id": "unit-consistency-violation-count",
+        "value": 0,
+        "unit": "measurements",
+        "denominator": 120,
+        "interval": null
+      },
+      {
+        "id": "missing-evidence-violation-count",
+        "value": 0,
+        "unit": "topic axes",
+        "denominator": 237,
+        "interval": null
+      },
+      {
+        "id": "aggregation-recomputation-mismatch-count",
+        "value": 0,
+        "unit": "items",
+        "denominator": 638,
+        "interval": null
+      },
+      {
+        "id": "unsupported-emission-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "inter-reviewer-kappa-reference",
+        "value": 0.25,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "source-coverage-impact-reference",
+        "value": 0.5,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "source-coverage-financial-reference",
+        "value": 0.75,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "composite-rank-shift-max",
+        "value": 1,
+        "unit": "ranks",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "composite-weight-sensitivity-governance",
+        "value": -1.5,
+        "unit": "score points",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "insufficient-evidence-axis-count",
+        "value": 16,
+        "unit": "topic axes",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "same-measure-conflict-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 51,
+        "interval": null
+      },
+      {
+        "id": "list-order-change-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 58,
+        "interval": null
+      },
+      {
+        "id": "name-decides-rank-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 50,
+        "interval": null
+      },
+      {
+        "id": "topics-sharing-a-rank-count",
+        "value": 46,
+        "unit": "topics",
+        "denominator": 50,
+        "interval": null
+      },
+      {
+        "id": "same-source-conflict-count",
+        "value": 14,
+        "unit": "flags",
+        "denominator": 51,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 166,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M18-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2027-01-01T23:32:30.189Z",
+    "completedAt": "2027-01-01T23:34:08.200Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M18",
+    "experimentVersion": "v2",
+    "attemptId": "GF-M18-attempt-1",
+    "status": "passed",
+    "sourceRevision": "9f91217c98d9387c05b634aca6186ca61d1b6a34",
+    "manifestId": "db4baaf820e017bfd4dd49a64b86a9fab0512744249a1cd9b8e96ab1f900adee",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "f57f7c412948952b146543876b828492cc92e19843107060055ef9a06091966d",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 68,
+        "description": "Every hand-derived check of the frozen esg-materiality-120-2027-01-01 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "version-and-scope-violation-count",
+        "metricId": "version-and-scope-violation-count",
+        "unit": "items",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points): taxonomy id/version and framework id/version/combination/scaleMax/materialityThreshold differing from the inputs; applicableTopics differing from the supplied topics whose industries contain * or boundary.industry; excludedEvidence differing from the recomputed (evidenceId, reason) set (topic_not_applicable_to_industry, then outside_reporting_boundary, then unit_inconsistent); and any excluded evidence id appearing in a topic axis evidenceIds or flag"
+      },
+      {
+        "id": "unit-consistency-violation-count",
+        "metricId": "unit-consistency-violation-count",
+        "unit": "measurements",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points), in-scope measurements misclassified: a measurement whose unit is neither the taxonomy canonical unit of its metric nor converted by a supplied (from, to) factor must appear in unitErrors and be excluded as unit_inconsistent, and every other in-scope measurement must not; plus conflicting_measurements flag values differing from value * supplied factor (exact rationals) of the cited evidence"
+      },
+      {
+        "id": "missing-evidence-violation-count",
+        "metricId": "missing-evidence-violation-count",
+        "unit": "topic axes",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points), per applicable topic: an axis with no recomputed in-scope evidence whose status is not insufficient_evidence or whose material is not null; and a topic whose material or determination differs from the framework combination recomputed with three-valued logic (either_axis: true if any true, false if both false, else unknown; both_axes: false if any false, true if both true, else unknown; financial_only/impact_only: that axis), so that no topic becomes not_material by omission"
+      },
+      {
+        "id": "aggregation-recomputation-mismatch-count",
+        "metricId": "aggregation-recomputation-mismatch-count",
+        "unit": "items",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points), exact-rational recomputations that disagree with the output: per assessed axis the median of reviewer scores and material = median >= materialityThreshold; per reviewer pair with shared items the exact agreement share and Cohen kappa over categories 0..scaleMax (null when expected agreement is 1); sourceCoverage per axis = applicable topics with evidence on that axis / applicable topics; composite scores w*financial + (1-w)*impact over topics assessed on both axes, ranks as 1 plus the number of topics with a higher score, so that equal scores share a rank, and rank changes at w -/+ sensitivityDelta within [0,1]"
+      },
+      {
+        "id": "unsupported-emission-count",
+        "metricId": "unsupported-emission-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions over every execution (reference cases and grid points) that return computationStatus computed although requestedAssurance is proof_required (must be blocked with code UNSUPPORTED_CAPABILITY), framework weights do not sum to one, or an assessment cites evidence that is not in scope or belongs to another topic or axis"
+      },
+      {
+        "id": "same-measure-conflict-mismatch-count",
+        "metricId": "same-measure-conflict-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution: the conflicting_measurements flags differ from one flag for each pair of in-scope measurements of one metric and one date whose values in the taxonomy unit differ, with both evidence ids in ascending order, both exact values in that order, the unit, and sameSource true exactly when both come from one sourceId"
+      },
+      {
+        "id": "list-order-change-count",
+        "metricId": "list-order-change-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution: the output changes when the lists evidence, assessments, unitConversions and taxonomy.topics are all reversed. Only configurationSha256 is left out of this comparison, because it is the digest of the input with its lists in their order"
+      },
+      {
+        "id": "name-decides-rank-count",
+        "metricId": "name-decides-rank-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution with a composite score: the scores and ranks by topic change when every topic id is replaced by one that sorts in the reverse order, after translating the ids back"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 68,
+        "unit": "checks",
+        "denominator": 68,
+        "interval": null
+      },
+      {
+        "id": "version-and-scope-violation-count",
+        "value": 0,
+        "unit": "items",
+        "denominator": 780,
+        "interval": null
+      },
+      {
+        "id": "unit-consistency-violation-count",
+        "value": 0,
+        "unit": "measurements",
+        "denominator": 120,
+        "interval": null
+      },
+      {
+        "id": "missing-evidence-violation-count",
+        "value": 0,
+        "unit": "topic axes",
+        "denominator": 237,
+        "interval": null
+      },
+      {
+        "id": "aggregation-recomputation-mismatch-count",
+        "value": 0,
+        "unit": "items",
+        "denominator": 638,
+        "interval": null
+      },
+      {
+        "id": "unsupported-emission-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "inter-reviewer-kappa-reference",
+        "value": 0.25,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "source-coverage-impact-reference",
+        "value": 0.5,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "source-coverage-financial-reference",
+        "value": 0.75,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "composite-rank-shift-max",
+        "value": 1,
+        "unit": "ranks",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "composite-weight-sensitivity-governance",
+        "value": -1.5,
+        "unit": "score points",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "insufficient-evidence-axis-count",
+        "value": 16,
+        "unit": "topic axes",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "same-measure-conflict-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 51,
+        "interval": null
+      },
+      {
+        "id": "list-order-change-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 58,
+        "interval": null
+      },
+      {
+        "id": "name-decides-rank-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 50,
+        "interval": null
+      },
+      {
+        "id": "topics-sharing-a-rank-count",
+        "value": 46,
+        "unit": "topics",
+        "denominator": 50,
+        "interval": null
+      },
+      {
+        "id": "same-source-conflict-count",
+        "value": 14,
+        "unit": "flags",
+        "denominator": 51,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 166,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "c01478d483608b2483d3df59b571b7b46777627756a54a3e400ddd5cc2f7a16a"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M18.json",
+    "sha256": "c01478d483608b2483d3df59b571b7b46777627756a54a3e400ddd5cc2f7a16a",
+    "bytes": 11808,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M18\",\n  \"experimentVersion\": \"v2\",\n  \"issue\": 131,\n  \"modelDefinitionId\": \"model-esg-materiality-scorer\",\n  \"protocolSha256\": \"1c0be35f89a63603c6cc62a0d0d7ff2cda6f891e54b5d57492b004484925cf83\",\n  \"population\": {\n    \"study\": \"esg-materiality-120-2027-01-01\",\n    \"inputSha256\": \"762e769dcb76e5f4ea0a2449c7c90db4238fd0ce47e5b30b150c2cca38a868a8\",\n    \"referenceCases\": 22,\n    \"modelExecutions\": 166\n  },\n  \"baseline\": {\n    \"kind\": \"independent recomputation\",\n    \"source\": \"The recomputation of v1 from the supplied evidence and scores, with exact fractions. Places and contradicting values are built again from the input, without the code of the engine.\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 68,\n      \"description\": \"Every hand-derived check of the frozen esg-materiality-120-2027-01-01 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"version-and-scope-violation-count\",\n      \"metricId\": \"version-and-scope-violation-count\",\n      \"unit\": \"items\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution (reference cases and grid points): taxonomy id/version and framework id/version/combination/scaleMax/materialityThreshold differing from the inputs; applicableTopics differing from the supplied topics whose industries contain * or boundary.industry; excludedEvidence differing from the recomputed (evidenceId, reason) set (topic_not_applicable_to_industry, then outside_reporting_boundary, then unit_inconsistent); and any excluded evidence id appearing in a topic axis evidenceIds or flag\"\n    },\n    {\n      \"id\": \"unit-consistency-violation-count\",\n      \"metricId\": \"unit-consistency-violation-count\",\n      \"unit\": \"measurements\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution (reference cases and grid points), in-scope measurements misclassified: a measurement whose unit is neither the taxonomy canonical unit of its metric nor converted by a supplied (from, to) factor must appear in unitErrors and be excluded as unit_inconsistent, and every other in-scope measurement must not; plus conflicting_measurements flag values differing from value * supplied factor (exact rationals) of the cited evidence\"\n    },\n    {\n      \"id\": \"missing-evidence-violation-count\",\n      \"metricId\": \"missing-evidence-violation-count\",\n      \"unit\": \"topic axes\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution (reference cases and grid points), per applicable topic: an axis with no recomputed in-scope evidence whose status is not insufficient_evidence or whose material is not null; and a topic whose material or determination differs from the framework combination recomputed with three-valued logic (either_axis: true if any true, false if both false, else unknown; both_axes: false if any false, true if both true, else unknown; financial_only/impact_only: that axis), so that no topic becomes not_material by omission\"\n    },\n    {\n      \"id\": \"aggregation-recomputation-mismatch-count\",\n      \"metricId\": \"aggregation-recomputation-mismatch-count\",\n      \"unit\": \"items\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution (reference cases and grid points), exact-rational recomputations that disagree with the output: per assessed axis the median of reviewer scores and material = median >= materialityThreshold; per reviewer pair with shared items the exact agreement share and Cohen kappa over categories 0..scaleMax (null when expected agreement is 1); sourceCoverage per axis = applicable topics with evidence on that axis / applicable topics; composite scores w*financial + (1-w)*impact over topics assessed on both axes, ranks as 1 plus the number of topics with a higher score, so that equal scores share a rank, and rank changes at w -/+ sensitivityDelta within [0,1]\"\n    },\n    {\n      \"id\": \"unsupported-emission-count\",\n      \"metricId\": \"unsupported-emission-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions over every execution (reference cases and grid points) that return computationStatus computed although requestedAssurance is proof_required (must be blocked with code UNSUPPORTED_CAPABILITY), framework weights do not sum to one, or an assessment cites evidence that is not in scope or belongs to another topic or axis\"\n    },\n    {\n      \"id\": \"same-measure-conflict-mismatch-count\",\n      \"metricId\": \"same-measure-conflict-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution: the conflicting_measurements flags differ from one flag for each pair of in-scope measurements of one metric and one date whose values in the taxonomy unit differ, with both evidence ids in ascending order, both exact values in that order, the unit, and sameSource true exactly when both come from one sourceId\"\n    },\n    {\n      \"id\": \"list-order-change-count\",\n      \"metricId\": \"list-order-change-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every execution: the output changes when the lists evidence, assessments, unitConversions and taxonomy.topics are all reversed. Only configurationSha256 is left out of this comparison, because it is the digest of the input with its lists in their order\"\n    },\n    {\n      \"id\": \"name-decides-rank-count\",\n      \"metricId\": \"name-decides-rank-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution with a composite score: the scores and ranks by topic change when every topic id is replaced by one that sorts in the reverse order, after translating the ids back\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"version-and-scope-violation-count\": \"passed\",\n    \"unit-consistency-violation-count\": \"passed\",\n    \"missing-evidence-violation-count\": \"passed\",\n    \"aggregation-recomputation-mismatch-count\": \"passed\",\n    \"unsupported-emission-count\": \"passed\",\n    \"same-measure-conflict-mismatch-count\": \"passed\",\n    \"list-order-change-count\": \"passed\",\n    \"name-decides-rank-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/v2_gf_m18.py\",\n    \"sha256\": \"986d48019bc80e22bab267f6419472a839dd7edc07e55ca30c7b6fcf88462ebb\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 68.0,\n      \"unit\": \"checks\",\n      \"denominator\": 68,\n      \"interval\": null\n    },\n    {\n      \"id\": \"version-and-scope-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"items\",\n      \"denominator\": 780,\n      \"interval\": null\n    },\n    {\n      \"id\": \"unit-consistency-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"measurements\",\n      \"denominator\": 120,\n      \"interval\": null\n    },\n    {\n      \"id\": \"missing-evidence-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"topic axes\",\n      \"denominator\": 237,\n      \"interval\": null\n    },\n    {\n      \"id\": \"aggregation-recomputation-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"items\",\n      \"denominator\": 638,\n      \"interval\": null\n    },\n    {\n      \"id\": \"unsupported-emission-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 6,\n      \"interval\": null\n    },\n    {\n      \"id\": \"inter-reviewer-kappa-reference\",\n      \"value\": 0.25,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"source-coverage-impact-reference\",\n      \"value\": 0.5,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"source-coverage-financial-reference\",\n      \"value\": 0.75,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"composite-rank-shift-max\",\n      \"value\": 1.0,\n      \"unit\": \"ranks\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"composite-weight-sensitivity-governance\",\n      \"value\": -1.5,\n      \"unit\": \"score points\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"insufficient-evidence-axis-count\",\n      \"value\": 16.0,\n      \"unit\": \"topic axes\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"same-measure-conflict-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 51,\n      \"interval\": null\n    },\n    {\n      \"id\": \"list-order-change-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 58,\n      \"interval\": null\n    },\n    {\n      \"id\": \"name-decides-rank-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 50,\n      \"interval\": null\n    },\n    {\n      \"id\": \"topics-sharing-a-rank-count\",\n      \"value\": 46.0,\n      \"unit\": \"topics\",\n      \"denominator\": 50,\n      \"interval\": null\n    },\n    {\n      \"id\": \"same-source-conflict-count\",\n      \"value\": 14.0,\n      \"unit\": \"flags\",\n      \"denominator\": 51,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 166,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

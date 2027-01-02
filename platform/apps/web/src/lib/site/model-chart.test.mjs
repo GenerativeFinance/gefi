@@ -241,8 +241,8 @@ test("a view says when its numbers come from another version than the newest dec
   };
   for (const { model, view, where } of everyView) assert.equal(problem(model, view), null, where);
   const listed = (wanted) => [...new Set(everyView.filter(wanted).map(({ model }) => model))].join(" ");
-  assert.equal(listed(({ view }) => inNote(view)), "GF-M07 GF-M13 GF-M15 GF-M17 GF-M18 GF-M22 GF-M24 GF-M25 GF-M26 GF-M32 GF-M34 GF-M35 GF-M37 GF-M39 GF-M40 GF-M41 GF-M50 GF-M51 GF-M52 GF-M53 GF-M56 GF-M58 GF-M62 GF-M69 GF-M70 GF-M73 GF-M77 GF-M79 GF-M84 GF-M85 GF-M87 GF-M88");
-  assert.equal(listed(({ view }) => LIMIT.test(view.doesNotShow)), "GF-M01 GF-M03 GF-M07 GF-M08 GF-M09 GF-M11 GF-M12 GF-M13 GF-M16 GF-M26 GF-M32 GF-M51 GF-M54 GF-M55");
+  assert.equal(listed(({ view }) => inNote(view)), "GF-M07 GF-M13 GF-M15 GF-M17 GF-M18 GF-M22 GF-M24 GF-M25 GF-M26 GF-M32 GF-M34 GF-M35 GF-M37 GF-M39 GF-M40 GF-M41 GF-M50 GF-M51 GF-M52 GF-M53 GF-M56 GF-M58 GF-M62 GF-M69 GF-M70 GF-M73 GF-M77 GF-M79 GF-M84 GF-M85 GF-M87");
+  assert.equal(listed(({ view }) => LIMIT.test(view.doesNotShow)), "GF-M01 GF-M03 GF-M07 GF-M08 GF-M09 GF-M11 GF-M12 GF-M13 GF-M16 GF-M26 GF-M32 GF-M51 GF-M54 GF-M55 GF-M92");
   // The records of these models do not name the tested program in at least one view. A view that loses the source with the name turns up here.
   const nameless = ({ model, view }) => {
     const { declaredVersions } = register.find((row) => row.experimentId === model);
@@ -257,7 +257,7 @@ test("a view says when its numbers come from another version than the newest dec
   const silent = (view) => ({ ...view, doesNotShow: "It does not show a price.", test: { ...view.test, note: null, because: [] } });
   for (const [model, id, version] of [
     ["GF-M40", "money-back", "fund-performance-1.0.0"], ["GF-M52", "value-first-period", "cross-sectional-reversion-1.0.0"], ["GF-M55", "result-by-date", "macro-signal-1.0.0"],
-    ["GF-M13", "fields-read", "trade-doc-labeled-ocr-1.0.0"], ["GF-M88", "end-values", "monte-carlo-1.0.0"],
+    ["GF-M13", "fields-read", "trade-doc-labeled-ocr-1.0.0"],
     ["GF-M73", "extra-cost-of-the-trained-way", "execution-policy-1.0.0,execution-stress-1.0.0,execution-sim-1.0.0"],
   ]) assert.equal(problem(model, silent(viewOf(model, id))), `is silent about ${version}`);
   assert.equal(problem("GF-M44", { ...current, test: old.test }), "says it without a reason");
@@ -407,7 +407,7 @@ test("a value is missing where the record says why, and nowhere else", () => {
     "Stopped: price older than the limit", "Stopped: borrowing just above the limit", "Input refused: exchange rate of zero", "Input refused: amount below zero",
   ]);
   const cases = viewOf("GF-M88", "simulated-and-exact");
-  for (const row of cases.rows) assert.equal(row.values.includes(null), row.name.startsWith("Input refused: "), row.name);
+  for (const row of cases.rows) assert.equal(row.values.includes(null), /^(Input|Request) refused: /.test(row.name), row.name);
   assert.deepEqual(named("GF-M09", "parts-of-the-score"), ["Computer security"]);
   // GF-M22: the scenarios without earnings are the ones that the model stopped, and the counts beside the cases are the counts of these scenarios.
   const isStopped = ({ computationStatus }) => computationStatus.startsWith("blocked_");

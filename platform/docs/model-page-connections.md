@@ -4,8 +4,8 @@ Written by `apps/web/scripts/build-model-connections.mjs`. Do not edit it by han
 
 Of 92 catalogue models:
 
-- 64 have a version that the API can run for an approved project. The other 28 have none, so their pages say that nothing can be started.
-- Each of those versions has a page that starts and saves a run. 59 run on `/workspace/models`, most of them with a form made from the contract that the service returns.
+- 68 have a version that the API can run for an approved project. The other 24 have none, so their pages say that nothing can be started.
+- Each of those versions has a page that starts and saves a run. 63 run on `/workspace/models`, most of them with a form made from the contract that the service returns.
 - 2 versions run on an exact stored dataset, chosen on `/workspace/datasets`. For every other version the person types the inputs.
 - 3 have a guide that matches the declared version.
 - 88 declare their inputs with types or units, and 3 give names only.
@@ -33,8 +33,8 @@ No API is hosted, so nothing here can be used by a visitor today. The public cal
 | GF-M14 | Cross-Border Payment Router (`/models/cross-border-payment-router`) | `payment-router-1_0_0` | `/workspace/models` | none | declared | 5 |
 | GF-M15 | KYB Graph (`/models/kyb-graph`) | none | none | none | declared | 3 |
 | GF-M16 | Tax Residency Classifier (`/models/tax-residency-classifier`) | none | none | none | declared | 2 |
-| GF-M17 | Regulatory Change Summariser (`/models/regulatory-change-summariser`) | none | none | none | declared | 2 |
-| GF-M18 | ESG Materiality Scorer (`/models/esg-materiality-scorer`) | none | none | none | declared | 2 |
+| GF-M17 | Regulatory Change Summariser (`/models/regulatory-change-summariser`) | `regulatory-change-1_2_0` | `/workspace/models` | none | declared | 2 |
+| GF-M18 | ESG Materiality Scorer (`/models/esg-materiality-scorer`) | `esg-materiality-1_2_0` | `/workspace/models` | none | declared | 2 |
 | GF-M19 | Liquidation Valuation (`/models/liquidation-valuation`) | `liquidation-1_0_0` | `/workspace/datasets` | none | declared | 3 |
 | GF-M20 | Real Options Valuation (`/models/real-options-valuation`) | `real-options-1_0_0` | `/workspace/datasets` | none | declared | 2 |
 | GF-M21 | Merger Model (`/models/merger-model`) | `merger-1_0_0` | `/workspace/models` | none | declared | 4 |
@@ -104,8 +104,8 @@ No API is hosted, so nothing here can be used by a visitor today. The public cal
 | GF-M85 | Wallet Risk Scorer (`/models/wallet-risk-scorer`) | none | none | none | declared | 4 |
 | GF-M86 | Stablecoin Depeg Monitor (`/models/stablecoin-depeg-monitor`) | `depeg-monitor-1_0_0` | `/workspace/models` | none | declared | 3 |
 | GF-M87 | DeFi Protocol Risk Scorer (`/models/defi-protocol-risk-scorer`) | none | none | none | declared | 3 |
-| GF-M88 | Monte Carlo Simulation Service (`/models/monte-carlo-simulation-service`) | none | none | none | declared | 3 |
+| GF-M88 | Monte Carlo Simulation Service (`/models/monte-carlo-simulation-service`) | `monte-carlo-1_1_0` | `/workspace/models` | none | declared | 3 |
 | GF-M89 | Volatility Surface Service (`/models/volatility-surface-service`) | `quote-iv-black76-1_0_0` | `/workspace/models` | none | declared | 4 |
 | GF-M90 | LP Treasury & Cash Management (`/models/lp-treasury-cash-management`) | `lp-treasury-1_0_0` | `/workspace/models` | none | declared | 4 |
 | GF-M91 | Underwriting Pricing Engine (`/models/underwriting-pricing-engine`) | none | none | none | declared | 4 |
-| GF-M92 | Reserving Engine (`/models/reserving-engine`) | none | none | none | declared | 5 |
+| GF-M92 | Reserving Engine (`/models/reserving-engine`) | `reserving-1_1_0` | `/workspace/models` | none | declared | 5 |

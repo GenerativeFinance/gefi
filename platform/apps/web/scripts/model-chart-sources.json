@@ -9808,18 +9808,12 @@
     "GF-M88": {
       "files": {
         "reference": {
-          "path": "platform/services/quant-engine/tests/reference_studies/monte-carlo-2026-12-04-observed.json",
+          "path": "platform/services/quant-engine/tests/reference_studies/monte-carlo-110-2027-01-01-observed.json",
           "names": "cases[0].observed.model"
-        },
-        "declared": {"path": "platform/services/quant-engine/declarations/monte-carlo-run-1.0.0.json", "names": "experimentId"}
+        }
       },
       "units": {"index points": ["reference:cases[id=arithmetic-drift-sampled].observed.stateUnit"]},
-      "test": {
-        "name": "Small cases with known answers",
-        "outcome": "reference:status",
-        "note": "These cases were calculated with the part of the model that runs the simulation, not with the whole version that is declared today.",
-        "because": ["reference:cases[id=zero-volatility-constant].observed.modelVersion", "declared:producer.version"]
-      },
+      "test": {"name": "Small cases with known answers", "outcome": "reference:status"},
       "data": {"label": "Made-up (synthetic) data", "stated": "reference:scope"},
       "views": [
         {
@@ -9852,7 +9846,13 @@
               "singular-perfect-correlation": "First of two indices that move together",
               "non-psd-correlation": "Input refused: impossible correlation",
               "resource-limit": "Input refused: too many paths",
-              "currency-rejected": "Input refused: currency"
+              "currency-rejected": "Input refused: currency",
+              "two_indices_that_never_move": "First of two indices that never move",
+              "the_two_meanings_of_growth": "Growth of the average level",
+              "the_other_meaning_of_growth": "Growth of the average logarithm",
+              "one_name_for_two_indices": "Input refused: one name for two indices",
+              "a_level_of_zero": "Input refused: a level of zero",
+              "proof_required_blocked": "Request refused: a proof was asked for"
             }
           },
           "lists": [{"rows": "reference:cases", "order": "id"}],
@@ -9866,7 +9866,7 @@
             },
             {"id": "exact", "label": "Exact average", "field": "observed.terminal[0].analyticMean", "role": "comparison", "optional": true}
           ],
-          "missing": "A case with a refused input has no value, because the model does not calculate it."
+          "missing": "A case without a value was not calculated, because its input was refused or it asked for a proof."
         },
         {
           "id": "path-without-randomness",
@@ -10309,7 +10309,7 @@
           "id": "claims-by-year",
           "title": "Claims still to be paid by accident year: estimate, range and what was really paid, after the first year",
           "shows": "For each year of made-up accidents, what the model expected to be paid later, the range it gave, and what was paid in the end.",
-          "doesNotShow": "It does not show claims of a real insurer, and the line between two years is only a drawing aid.",
+          "doesNotShow": "It does not show claims of a real insurer, the line between two years is only a drawing aid, and it does not show the newer version of the model that is declared today.",
           "form": "line",
           "unit": "US cents",
           "order": {"label": "Accident year", "kind": "step", "unit": "accident year"},
@@ -10333,7 +10333,7 @@
           "id": "range-by-history",
           "title": "How often the paid amount fell inside the range of the model, by months of history",
           "shows": "The share of accident years in which the amount paid in the end fell inside the range of the model, with the share that the test asks for.",
-          "doesNotShow": "It does not show how far outside the range the other years were.",
+          "doesNotShow": "It does not show how far outside the range the other years were, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "share of the accident years, from 0 to 1",
           "order": {"label": "Months of history", "kind": "step", "unit": "month"},
@@ -10349,7 +10349,7 @@
           "id": "claims-by-year-second-method",
           "title": "Claims still to be paid by accident year: estimate, range and what was really paid, after the first year, second method",
           "shows": "For each year of made-up accidents, what the model expected to be paid later, the range it gave, and what was paid in the end.",
-          "doesNotShow": "It does not show claims of a real insurer, and the line between two years is only a drawing aid.",
+          "doesNotShow": "It does not show claims of a real insurer, the line between two years is only a drawing aid, and it does not show the newer version of the model that is declared today.",
           "form": "line",
           "unit": "US cents",
           "order": {"label": "Accident year", "kind": "step", "unit": "accident year"},
@@ -10373,7 +10373,7 @@
           "id": "all-estimates",
           "title": "Every estimate that counts in the test: amount still to be paid, range and what was really paid",
           "shows": "All estimates that count in the test, for every method and every length of history, with a mark that tells whether the paid amount fell inside the range.",
-          "doesNotShow": "It does not show claims of a real insurer, and the estimates for an early accident year without a range stand in another view.",
+          "doesNotShow": "It does not show claims of a real insurer, the estimates for an early accident year without a range stand in another view, and it does not show the newer version of the model that is declared today.",
           "form": "table",
           "order": {
             "label": "Accident year",
@@ -10398,7 +10398,7 @@
           "id": "early-year-without-range",
           "title": "Claims still to be paid for an early accident year, for which the model gave no range",
           "shows": "For an early accident year, what each method expected to be paid later and what was paid in the end, by months of history.",
-          "doesNotShow": "It does not show a range, because too few earlier years were finished for one, and so this year does not count in the test.",
+          "doesNotShow": "It does not show a range, because too few earlier years were finished for one, so this year does not count in the test, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "US cents",
           "order": {"label": "Months of history", "kind": "step", "unit": "month"},

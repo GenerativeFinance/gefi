@@ -1,0 +1,2583 @@
+{
+ "profile": "regulatory-change-120-2027-01-01",
+ "module": "regulatory_change_120",
+ "entry": "regulatory_change",
+ "cases": [
+  {
+   "id": "reference-consultation-to-final",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "reg-source-a",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-2026-03-02",
+     "documentVersion": "cp-1",
+     "retrievedAt": "2026-03-02",
+     "status": "consultation",
+     "publicationDate": "2026-03-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Firms must report X quarterly."
+      },
+      {
+       "id": "p2",
+       "text": "The leverage cap is 3%."
+      },
+      {
+       "id": "p3",
+       "text": "Annex A applies to all branches."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2026-09-20",
+     "documentVersion": "rule-1",
+     "retrievedAt": "2026-09-20",
+     "status": "final",
+     "publicationDate": "2026-03-01",
+     "adoptionDate": "2026-09-15",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Firms must report X monthly."
+      },
+      {
+       "id": "p2",
+       "text": "The leverage cap is 3%."
+      },
+      {
+       "id": "p4",
+       "text": "Annex A applies to all branches."
+      },
+      {
+       "id": "p5",
+       "text": "Firms must publish a liquidity disclosure."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "obligations-2026.3",
+     "entries": [
+      {
+       "obligationId": "ob-reporting",
+       "passageId": "p1",
+       "policyId": "policy-reporting",
+       "policyOwner": "compliance-reporting"
+      },
+      {
+       "obligationId": "ob-capital",
+       "passageId": "p2",
+       "policyId": "policy-capital",
+       "policyOwner": "treasury"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "Passages p1..p5 in id order: p1 text changed (quarterly->monthly) -> passage_modified; p2 identical; p3 removed and p4 added with identical text -> renumbering p3->p4; p5 new -> passage_added. Then status consultation->final; publication unchanged; adoption null->2026-09-15; effective null->2027-01-01 (critical). Events: [modified p1, added p5, renumbered p4, status, adoption, effective]. p1 maps to policy-reporting (owner compliance-reporting), final -> policy_review; p5 unmapped -> map_change_to_obligations for the catalogue owner. As-of 2026-10-01 to 2027-01-01 = 31+30+31 = 92 days. Effective after adoption: no date findings. The policy for p2 did not change, but the rule now binds, so its owner is asked as well.",
+   "checks": [
+    {
+     "path": "events.0.afterText",
+     "expected": "Firms must report X monthly."
+    },
+    {
+     "path": "events.1.subject",
+     "expected": "p5"
+    },
+    {
+     "path": "events.2.previousPassageId",
+     "expected": "p3"
+    },
+    {
+     "path": "events.3.after",
+     "expected": "final"
+    },
+    {
+     "path": "events.5.critical",
+     "expected": true
+    },
+    {
+     "path": "reviewTasks.0.assignee",
+     "expected": "compliance-reporting"
+    },
+    {
+     "path": "reviewTasks.1.kind",
+     "expected": "map_change_to_obligations"
+    },
+    {
+     "path": "daysUntilEffective",
+     "expected": 92
+    },
+    {
+     "path": "reviewTasks.2.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.2.assignee",
+     "expected": "treasury"
+    },
+    {
+     "path": "reviewTasks.2.passageId",
+     "expected": "p2"
+    },
+    {
+     "path": "reviewTasks.2.reason",
+     "expected": "became_final"
+    }
+   ]
+  },
+  {
+   "id": "withdrawn-no-policy-update",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "reg-source-a",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-2026-03-02",
+     "documentVersion": "cp-1",
+     "retrievedAt": "2026-03-02",
+     "status": "consultation",
+     "publicationDate": "2026-03-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Firms must report X quarterly."
+      },
+      {
+       "id": "p2",
+       "text": "The leverage cap is 3%."
+      },
+      {
+       "id": "p3",
+       "text": "Annex A applies to all branches."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2026-09-20",
+     "documentVersion": "rule-1",
+     "retrievedAt": "2026-09-20",
+     "status": "withdrawn",
+     "publicationDate": "2026-03-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Firms must report X monthly."
+      },
+      {
+       "id": "p2",
+       "text": "The leverage cap is 3%."
+      },
+      {
+       "id": "p4",
+       "text": "Annex A applies to all branches."
+      },
+      {
+       "id": "p5",
+       "text": "Firms must publish a liquidity disclosure."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "obligations-2026.3",
+     "entries": [
+      {
+       "obligationId": "ob-reporting",
+       "passageId": "p1",
+       "policyId": "policy-reporting",
+       "policyOwner": "compliance-reporting"
+      },
+      {
+       "obligationId": "ob-capital",
+       "passageId": "p2",
+       "policyId": "policy-capital",
+       "policyOwner": "treasury"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "Current status withdrawn: changed passages carry no_policy_update_required_withdrawn and create no tasks; no effective date -> daysUntilEffective null.",
+   "checks": [
+    {
+     "path": "events.0.policyAction",
+     "expected": "no_policy_update_required_withdrawn"
+    },
+    {
+     "path": "reviewTasks",
+     "expected": []
+    }
+   ]
+  },
+  {
+   "id": "duplicate-events-suppressed",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "reg-source-a",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-2026-03-02",
+     "documentVersion": "cp-1",
+     "retrievedAt": "2026-03-02",
+     "status": "consultation",
+     "publicationDate": "2026-03-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Firms must report X quarterly."
+      },
+      {
+       "id": "p2",
+       "text": "The leverage cap is 3%."
+      },
+      {
+       "id": "p3",
+       "text": "Annex A applies to all branches."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2026-09-20",
+     "documentVersion": "rule-1",
+     "retrievedAt": "2026-09-20",
+     "status": "final",
+     "publicationDate": "2026-03-01",
+     "adoptionDate": "2026-09-15",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Firms must report X monthly."
+      },
+      {
+       "id": "p2",
+       "text": "The leverage cap is 3%."
+      },
+      {
+       "id": "p4",
+       "text": "Annex A applies to all branches."
+      },
+      {
+       "id": "p5",
+       "text": "Firms must publish a liquidity disclosure."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "obligations-2026.3",
+     "entries": [
+      {
+       "obligationId": "ob-reporting",
+       "passageId": "p1",
+       "policyId": "policy-reporting",
+       "policyOwner": "compliance-reporting"
+      },
+      {
+       "obligationId": "ob-capital",
+       "passageId": "p2",
+       "policyId": "policy-capital",
+       "policyOwner": "treasury"
+      }
+     ]
+    },
+    "emittedEventKeys": [
+     "204c282db02e57a543ee945952d27eda27072822294f6924e246c525a33361c1",
+     "0e8e9f584e599b24088278f35dd1d5944a833686474b24b439912b2294cd44dd"
+    ]
+   },
+   "reference": "Keys for the p1 modification (sha256 of before/after text) and the consultation->final status change are pre-emitted, so 2 of 6 events are suppressed. Remaining: [added p5, renumbered p4, adoption, effective]; the p1 policy_review task disappears and only the p5 mapping task remains. The keys also name the version that was changed, cp-1. The change to a final rule is already known, and the new effective date is not, so that date is now the reason to ask the owners of p1 and p2.",
+   "checks": [
+    {
+     "path": "events.0.kind",
+     "expected": "passage_added"
+    },
+    {
+     "path": "events.3.kind",
+     "expected": "effective_date_changed"
+    },
+    {
+     "path": "reviewTasks.0.passageId",
+     "expected": "p5"
+    },
+    {
+     "path": "reviewTasks.1.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.1.assignee",
+     "expected": "compliance-reporting"
+    },
+    {
+     "path": "reviewTasks.1.passageId",
+     "expected": "p1"
+    },
+    {
+     "path": "reviewTasks.1.reason",
+     "expected": "effective_date_changed"
+    },
+    {
+     "path": "reviewTasks.2.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.2.assignee",
+     "expected": "treasury"
+    },
+    {
+     "path": "reviewTasks.2.passageId",
+     "expected": "p2"
+    },
+    {
+     "path": "reviewTasks.2.reason",
+     "expected": "effective_date_changed"
+    }
+   ]
+  },
+  {
+   "id": "still-consultation-monitor",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "reg-source-a",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-2026-03-02",
+     "documentVersion": "cp-1",
+     "retrievedAt": "2026-03-02",
+     "status": "consultation",
+     "publicationDate": "2026-03-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Firms must report X quarterly."
+      },
+      {
+       "id": "p2",
+       "text": "The leverage cap is 3%."
+      },
+      {
+       "id": "p3",
+       "text": "Annex A applies to all branches."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2026-09-20",
+     "documentVersion": "rule-1",
+     "retrievedAt": "2026-09-20",
+     "status": "consultation",
+     "publicationDate": "2026-03-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Firms must report X monthly."
+      },
+      {
+       "id": "p2",
+       "text": "The leverage cap is 3%."
+      },
+      {
+       "id": "p4",
+       "text": "Annex A applies to all branches."
+      },
+      {
+       "id": "p5",
+       "text": "Firms must publish a liquidity disclosure."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "obligations-2026.3",
+     "entries": [
+      {
+       "obligationId": "ob-reporting",
+       "passageId": "p1",
+       "policyId": "policy-reporting",
+       "policyOwner": "compliance-reporting"
+      },
+      {
+       "obligationId": "ob-capital",
+       "passageId": "p2",
+       "policyId": "policy-capital",
+       "policyOwner": "treasury"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "Current remains a consultation with no adoption/effective dates: no status or date events; the mapped p1 change becomes monitor_consultation; no effective date -> daysUntilEffective null.",
+   "checks": [
+    {
+     "path": "reviewTasks.0.kind",
+     "expected": "monitor_consultation"
+    },
+    {
+     "path": "daysUntilEffective",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "retroactive-effective-date",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "reg-source-a",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-2026-03-02",
+     "documentVersion": "cp-1",
+     "retrievedAt": "2026-03-02",
+     "status": "consultation",
+     "publicationDate": "2026-03-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Firms must report X quarterly."
+      },
+      {
+       "id": "p2",
+       "text": "The leverage cap is 3%."
+      },
+      {
+       "id": "p3",
+       "text": "Annex A applies to all branches."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2026-09-20",
+     "documentVersion": "rule-1",
+     "retrievedAt": "2026-09-20",
+     "status": "final",
+     "publicationDate": "2026-03-01",
+     "adoptionDate": "2026-09-15",
+     "effectiveDate": "2026-09-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Firms must report X monthly."
+      },
+      {
+       "id": "p2",
+       "text": "The leverage cap is 3%."
+      },
+      {
+       "id": "p4",
+       "text": "Annex A applies to all branches."
+      },
+      {
+       "id": "p5",
+       "text": "Firms must publish a liquidity disclosure."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "obligations-2026.3",
+     "entries": [
+      {
+       "obligationId": "ob-reporting",
+       "passageId": "p1",
+       "policyId": "policy-reporting",
+       "policyOwner": "compliance-reporting"
+      },
+      {
+       "obligationId": "ob-capital",
+       "passageId": "p2",
+       "policyId": "policy-capital",
+       "policyOwner": "treasury"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "Effective 2026-09-01 precedes adoption 2026-09-15 -> effective_before_adoption finding; 2026-09-01 - 2026-10-01 = -30 days.",
+   "checks": [
+    {
+     "path": "dateFindings",
+     "expected": [
+      "effective_before_adoption"
+     ]
+    },
+    {
+     "path": "daysUntilEffective",
+     "expected": -30
+    }
+   ]
+  },
+  {
+   "id": "status-regression-rejected",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "reg-source-a",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-2026-03-02",
+     "documentVersion": "cp-1",
+     "retrievedAt": "2026-03-02",
+     "status": "withdrawn",
+     "publicationDate": "2026-03-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Firms must report X quarterly."
+      },
+      {
+       "id": "p2",
+       "text": "The leverage cap is 3%."
+      },
+      {
+       "id": "p3",
+       "text": "Annex A applies to all branches."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2026-09-20",
+     "documentVersion": "rule-1",
+     "retrievedAt": "2026-09-20",
+     "status": "consultation",
+     "publicationDate": "2026-03-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Firms must report X monthly."
+      },
+      {
+       "id": "p2",
+       "text": "The leverage cap is 3%."
+      },
+      {
+       "id": "p4",
+       "text": "Annex A applies to all branches."
+      },
+      {
+       "id": "p5",
+       "text": "Firms must publish a liquidity disclosure."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "obligations-2026.3",
+     "entries": [
+      {
+       "obligationId": "ob-reporting",
+       "passageId": "p1",
+       "policyId": "policy-reporting",
+       "policyOwner": "compliance-reporting"
+      },
+      {
+       "obligationId": "ob-capital",
+       "passageId": "p2",
+       "policyId": "policy-capital",
+       "policyOwner": "treasury"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "A withdrawn predecessor cannot move back to consultation.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "STATUS_REGRESSION"
+    },
+    {
+     "path": "field",
+     "expected": "current.status"
+    }
+   ]
+  },
+  {
+   "id": "snapshot-after-asof-rejected",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "reg-source-a",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-09-01",
+    "predecessor": {
+     "snapshotId": "snap-2026-03-02",
+     "documentVersion": "cp-1",
+     "retrievedAt": "2026-03-02",
+     "status": "consultation",
+     "publicationDate": "2026-03-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Firms must report X quarterly."
+      },
+      {
+       "id": "p2",
+       "text": "The leverage cap is 3%."
+      },
+      {
+       "id": "p3",
+       "text": "Annex A applies to all branches."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2026-09-20",
+     "documentVersion": "rule-1",
+     "retrievedAt": "2026-09-20",
+     "status": "final",
+     "publicationDate": "2026-03-01",
+     "adoptionDate": "2026-09-15",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Firms must report X monthly."
+      },
+      {
+       "id": "p2",
+       "text": "The leverage cap is 3%."
+      },
+      {
+       "id": "p4",
+       "text": "Annex A applies to all branches."
+      },
+      {
+       "id": "p5",
+       "text": "Firms must publish a liquidity disclosure."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "obligations-2026.3",
+     "entries": [
+      {
+       "obligationId": "ob-reporting",
+       "passageId": "p1",
+       "policyId": "policy-reporting",
+       "policyOwner": "compliance-reporting"
+      },
+      {
+       "obligationId": "ob-capital",
+       "passageId": "p2",
+       "policyId": "policy-capital",
+       "policyOwner": "treasury"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "Current snapshot retrieved 2026-09-20 is after the 2026-09-01 as-of date.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "SNAPSHOT_AFTER_ASOF"
+    },
+    {
+     "path": "field",
+     "expected": "current.retrievedAt"
+    }
+   ]
+  },
+  {
+   "id": "proof-required-blocked",
+   "input": {
+    "requestedAssurance": "proof_required",
+    "sourceId": "reg-source-a",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-2026-03-02",
+     "documentVersion": "cp-1",
+     "retrievedAt": "2026-03-02",
+     "status": "consultation",
+     "publicationDate": "2026-03-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Firms must report X quarterly."
+      },
+      {
+       "id": "p2",
+       "text": "The leverage cap is 3%."
+      },
+      {
+       "id": "p3",
+       "text": "Annex A applies to all branches."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2026-09-20",
+     "documentVersion": "rule-1",
+     "retrievedAt": "2026-09-20",
+     "status": "final",
+     "publicationDate": "2026-03-01",
+     "adoptionDate": "2026-09-15",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Firms must report X monthly."
+      },
+      {
+       "id": "p2",
+       "text": "The leverage cap is 3%."
+      },
+      {
+       "id": "p4",
+       "text": "Annex A applies to all branches."
+      },
+      {
+       "id": "p5",
+       "text": "Firms must publish a liquidity disclosure."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "obligations-2026.3",
+     "entries": [
+      {
+       "obligationId": "ob-reporting",
+       "passageId": "p1",
+       "policyId": "policy-reporting",
+       "policyOwner": "compliance-reporting"
+      },
+      {
+       "obligationId": "ob-capital",
+       "passageId": "p2",
+       "policyId": "policy-capital",
+       "policyOwner": "treasury"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "Complete-workload proof is unsupported (handoff: proof_required -> blocked/UNSUPPORTED_CAPABILITY).",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  },
+  {
+   "id": "draft_becomes_final_with_the_same_text",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-1",
+     "documentVersion": "v1",
+     "retrievedAt": "2026-05-10",
+     "status": "consultation",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-06-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "list-1",
+     "entries": [
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      },
+      {
+       "obligationId": "o-records",
+       "passageId": "p2",
+       "policyId": "archive",
+       "policyOwner": "operations"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "No passage changed, but the rule now binds. Both obligations of the document need a review. Passage p3 has no obligation. From 1 October 2026 to 1 January 2027 there are 31 + 30 + 31 = 92 days.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed"
+    },
+    {
+     "path": "events.0.kind",
+     "expected": "status_changed"
+    },
+    {
+     "path": "events.0.subject",
+     "expected": "status"
+    },
+    {
+     "path": "events.1.kind",
+     "expected": "adoption_date_changed"
+    },
+    {
+     "path": "events.2.kind",
+     "expected": "effective_date_changed"
+    },
+    {
+     "path": "events.2.critical",
+     "expected": true
+    },
+    {
+     "path": "daysUntilEffective",
+     "expected": 92
+    },
+    {
+     "path": "passagesWithoutObligation",
+     "expected": [
+      "p3"
+     ]
+    },
+    {
+     "path": "obligationsWithoutPassage",
+     "expected": []
+    },
+    {
+     "path": "documentFindings",
+     "expected": []
+    },
+    {
+     "path": "reviewTasks.0.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.0.reason",
+     "expected": "became_final"
+    },
+    {
+     "path": "reviewTasks.0.assignee",
+     "expected": "finance"
+    },
+    {
+     "path": "reviewTasks.0.passageId",
+     "expected": "p1"
+    },
+    {
+     "path": "reviewTasks.1.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.1.reason",
+     "expected": "became_final"
+    },
+    {
+     "path": "reviewTasks.1.assignee",
+     "expected": "operations"
+    },
+    {
+     "path": "reviewTasks.1.passageId",
+     "expected": "p2"
+    }
+   ]
+  },
+  {
+   "id": "draft_becomes_final_with_a_new_text",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-1",
+     "documentVersion": "v1",
+     "retrievedAt": "2026-05-10",
+     "status": "consultation",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-06-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every month."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "list-1",
+     "entries": [
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      },
+      {
+       "obligationId": "o-records",
+       "passageId": "p2",
+       "policyId": "archive",
+       "policyOwner": "operations"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "Passage p1 changed, so its obligation has a task for the text. The other obligation has one for the change to a final rule. Neither is asked twice.",
+   "checks": [
+    {
+     "path": "events.0.kind",
+     "expected": "passage_modified"
+    },
+    {
+     "path": "events.0.beforeText",
+     "expected": "Report every quarter."
+    },
+    {
+     "path": "events.0.afterText",
+     "expected": "Report every month."
+    },
+    {
+     "path": "reviewTasks.0.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.0.reason",
+     "expected": "text_changed"
+    },
+    {
+     "path": "reviewTasks.0.assignee",
+     "expected": "finance"
+    },
+    {
+     "path": "reviewTasks.0.passageId",
+     "expected": "p1"
+    },
+    {
+     "path": "reviewTasks.1.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.1.reason",
+     "expected": "became_final"
+    },
+    {
+     "path": "reviewTasks.1.assignee",
+     "expected": "operations"
+    },
+    {
+     "path": "reviewTasks.1.passageId",
+     "expected": "p2"
+    }
+   ]
+  },
+  {
+   "id": "the_effective_date_moves",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-2",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-06-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-3",
+     "documentVersion": "v3",
+     "retrievedAt": "2026-07-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2026-09-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "list-1",
+     "entries": [
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      },
+      {
+       "obligationId": "o-records",
+       "passageId": "p2",
+       "policyId": "archive",
+       "policyOwner": "operations"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "The date moves from January 2027 to 1 September 2026, which is 30 days before the day of the comparison.",
+   "checks": [
+    {
+     "path": "daysUntilEffective",
+     "expected": -30
+    },
+    {
+     "path": "events.0.kind",
+     "expected": "effective_date_changed"
+    },
+    {
+     "path": "events.0.before",
+     "expected": "2027-01-01"
+    },
+    {
+     "path": "events.0.after",
+     "expected": "2026-09-01"
+    },
+    {
+     "path": "reviewTasks.0.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.0.reason",
+     "expected": "effective_date_changed"
+    },
+    {
+     "path": "reviewTasks.0.assignee",
+     "expected": "finance"
+    },
+    {
+     "path": "reviewTasks.0.passageId",
+     "expected": "p1"
+    },
+    {
+     "path": "reviewTasks.1.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.1.reason",
+     "expected": "effective_date_changed"
+    },
+    {
+     "path": "reviewTasks.1.assignee",
+     "expected": "operations"
+    },
+    {
+     "path": "reviewTasks.1.passageId",
+     "expected": "p2"
+    }
+   ]
+  },
+  {
+   "id": "a_final_rule_is_withdrawn",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-2",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-06-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-3",
+     "documentVersion": "v3",
+     "retrievedAt": "2026-07-10",
+     "status": "withdrawn",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every month."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "list-1",
+     "entries": [
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      },
+      {
+       "obligationId": "o-records",
+       "passageId": "p2",
+       "policyId": "archive",
+       "policyOwner": "operations"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "The rule ends, so both policies need a look. Passage p1 also changed its text, and p3, which has no obligation, was removed.",
+   "checks": [
+    {
+     "path": "events.0.kind",
+     "expected": "passage_modified"
+    },
+    {
+     "path": "events.1.kind",
+     "expected": "passage_removed"
+    },
+    {
+     "path": "reviewTasks.0.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.0.reason",
+     "expected": "text_changed"
+    },
+    {
+     "path": "reviewTasks.0.assignee",
+     "expected": "finance"
+    },
+    {
+     "path": "reviewTasks.0.passageId",
+     "expected": "p1"
+    },
+    {
+     "path": "reviewTasks.1.kind",
+     "expected": "map_change_to_obligations"
+    },
+    {
+     "path": "reviewTasks.1.assignee",
+     "expected": "obligation_catalogue_owner"
+    },
+    {
+     "path": "reviewTasks.1.passageId",
+     "expected": "p3"
+    },
+    {
+     "path": "reviewTasks.2.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.2.reason",
+     "expected": "rule_no_longer_applies"
+    },
+    {
+     "path": "reviewTasks.2.assignee",
+     "expected": "operations"
+    },
+    {
+     "path": "reviewTasks.2.passageId",
+     "expected": "p2"
+    }
+   ]
+  },
+  {
+   "id": "a_final_rule_is_replaced",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-2",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-06-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-3",
+     "documentVersion": "v3",
+     "retrievedAt": "2026-07-10",
+     "status": "superseded",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "list-1",
+     "entries": [
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      },
+      {
+       "obligationId": "o-records",
+       "passageId": "p2",
+       "policyId": "archive",
+       "policyOwner": "operations"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "Same text, but another rule took its place.",
+   "checks": [
+    {
+     "path": "reviewTasks.0.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.0.reason",
+     "expected": "rule_no_longer_applies"
+    },
+    {
+     "path": "reviewTasks.0.assignee",
+     "expected": "finance"
+    },
+    {
+     "path": "reviewTasks.0.passageId",
+     "expected": "p1"
+    },
+    {
+     "path": "reviewTasks.1.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.1.reason",
+     "expected": "rule_no_longer_applies"
+    },
+    {
+     "path": "reviewTasks.1.assignee",
+     "expected": "operations"
+    },
+    {
+     "path": "reviewTasks.1.passageId",
+     "expected": "p2"
+    }
+   ]
+  },
+  {
+   "id": "a_draft_is_withdrawn",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-1",
+     "documentVersion": "v1",
+     "retrievedAt": "2026-05-10",
+     "status": "consultation",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-06-10",
+     "status": "withdrawn",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every month."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "list-1",
+     "entries": [
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      },
+      {
+       "obligationId": "o-records",
+       "passageId": "p2",
+       "policyId": "archive",
+       "policyOwner": "operations"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "The draft never applied, so no policy has to change.",
+   "checks": [
+    {
+     "path": "reviewTasks",
+     "expected": []
+    },
+    {
+     "path": "events.0.kind",
+     "expected": "passage_modified"
+    },
+    {
+     "path": "events.0.policyAction",
+     "expected": "no_policy_update_required_withdrawn"
+    },
+    {
+     "path": "events.1.kind",
+     "expected": "status_changed"
+    }
+   ]
+  },
+  {
+   "id": "a_draft_changes",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-1",
+     "documentVersion": "v1",
+     "retrievedAt": "2026-05-10",
+     "status": "consultation",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-06-10",
+     "status": "consultation",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every month."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "list-1",
+     "entries": [
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      },
+      {
+       "obligationId": "o-records",
+       "passageId": "p2",
+       "policyId": "archive",
+       "policyOwner": "operations"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "Still a draft: watch it.",
+   "checks": [
+    {
+     "path": "reviewTasks.0.kind",
+     "expected": "monitor_consultation"
+    },
+    {
+     "path": "reviewTasks.0.reason",
+     "expected": "text_changed"
+    },
+    {
+     "path": "reviewTasks.0.assignee",
+     "expected": "finance"
+    },
+    {
+     "path": "reviewTasks.0.passageId",
+     "expected": "p1"
+    }
+   ]
+  },
+  {
+   "id": "nothing_changes",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-2",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-06-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-3",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-07-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "list-1",
+     "entries": [
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      },
+      {
+       "obligationId": "o-records",
+       "passageId": "p2",
+       "policyId": "archive",
+       "policyOwner": "operations"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "Captured again a month later with the same content.",
+   "checks": [
+    {
+     "path": "events",
+     "expected": []
+    },
+    {
+     "path": "reviewTasks",
+     "expected": []
+    },
+    {
+     "path": "documentFindings",
+     "expected": []
+    }
+   ]
+  },
+  {
+   "id": "changed_under_the_same_version_name",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-2",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-06-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-3",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-07-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every month."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "list-1",
+     "entries": [
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      },
+      {
+       "obligationId": "o-records",
+       "passageId": "p2",
+       "policyId": "archive",
+       "policyOwner": "operations"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "The text of p1 changed, and the version is still called v2.",
+   "checks": [
+    {
+     "path": "documentFindings",
+     "expected": [
+      "changed_without_new_version"
+     ]
+    },
+    {
+     "path": "reviewTasks.0.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.0.reason",
+     "expected": "text_changed"
+    },
+    {
+     "path": "reviewTasks.0.assignee",
+     "expected": "finance"
+    },
+    {
+     "path": "reviewTasks.0.passageId",
+     "expected": "p1"
+    }
+   ]
+  },
+  {
+   "id": "passages_get_new_numbers",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-1",
+     "documentVersion": "v1",
+     "retrievedAt": "2026-05-10",
+     "status": "consultation",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-06-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p2",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p3",
+       "text": "Keep records for ten years."
+      },
+      {
+       "id": "p4",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "list-1",
+     "entries": [
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      },
+      {
+       "obligationId": "o-records",
+       "passageId": "p2",
+       "policyId": "archive",
+       "policyOwner": "operations"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "The rule was numbered again. By id, p2 and p3 have a new text, p1 is gone and p4 is new. The old text of p3 now stands under p4, but p3 still exists, so p4 counts as added and not as moved.",
+   "checks": [
+    {
+     "path": "events.0.kind",
+     "expected": "passage_removed"
+    },
+    {
+     "path": "events.0.passageId",
+     "expected": "p1"
+    },
+    {
+     "path": "events.1.kind",
+     "expected": "passage_modified"
+    },
+    {
+     "path": "events.1.passageId",
+     "expected": "p2"
+    },
+    {
+     "path": "events.2.kind",
+     "expected": "passage_modified"
+    },
+    {
+     "path": "events.2.passageId",
+     "expected": "p3"
+    },
+    {
+     "path": "events.3.kind",
+     "expected": "passage_added"
+    },
+    {
+     "path": "events.3.passageId",
+     "expected": "p4"
+    },
+    {
+     "path": "reviewTasks.0.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.0.reason",
+     "expected": "text_changed"
+    },
+    {
+     "path": "reviewTasks.0.assignee",
+     "expected": "finance"
+    },
+    {
+     "path": "reviewTasks.0.passageId",
+     "expected": "p1"
+    },
+    {
+     "path": "reviewTasks.1.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.1.reason",
+     "expected": "text_changed"
+    },
+    {
+     "path": "reviewTasks.1.assignee",
+     "expected": "operations"
+    },
+    {
+     "path": "reviewTasks.1.passageId",
+     "expected": "p2"
+    },
+    {
+     "path": "reviewTasks.2.kind",
+     "expected": "map_change_to_obligations"
+    },
+    {
+     "path": "reviewTasks.2.assignee",
+     "expected": "obligation_catalogue_owner"
+    },
+    {
+     "path": "reviewTasks.2.passageId",
+     "expected": "p3"
+    },
+    {
+     "path": "reviewTasks.3.kind",
+     "expected": "map_change_to_obligations"
+    },
+    {
+     "path": "reviewTasks.3.assignee",
+     "expected": "obligation_catalogue_owner"
+    },
+    {
+     "path": "reviewTasks.3.passageId",
+     "expected": "p4"
+    },
+    {
+     "path": "passagesWithoutObligation",
+     "expected": [
+      "p3",
+      "p4"
+     ]
+    },
+    {
+     "path": "obligationsWithoutPassage",
+     "expected": []
+    }
+   ]
+  },
+  {
+   "id": "one_passage_gets_a_new_number",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-1",
+     "documentVersion": "v1",
+     "retrievedAt": "2026-05-10",
+     "status": "consultation",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-06-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      },
+      {
+       "id": "p9",
+       "text": "Report every quarter."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "list-1",
+     "entries": [
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      },
+      {
+       "obligationId": "o-records",
+       "passageId": "p2",
+       "policyId": "archive",
+       "policyOwner": "operations"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "p1 is now called p9 with the same text. The catalogue must follow, and the review of the now final rule names the new number.",
+   "checks": [
+    {
+     "path": "events.0.kind",
+     "expected": "passage_renumbered"
+    },
+    {
+     "path": "events.0.passageId",
+     "expected": "p9"
+    },
+    {
+     "path": "events.0.previousPassageId",
+     "expected": "p1"
+    },
+    {
+     "path": "reviewTasks.0.previousPassageId",
+     "expected": "p1"
+    },
+    {
+     "path": "passagesWithoutObligation",
+     "expected": [
+      "p3"
+     ]
+    },
+    {
+     "path": "obligationsWithoutPassage",
+     "expected": []
+    },
+    {
+     "path": "reviewTasks.0.kind",
+     "expected": "update_obligation_passage"
+    },
+    {
+     "path": "reviewTasks.0.assignee",
+     "expected": "obligation_catalogue_owner"
+    },
+    {
+     "path": "reviewTasks.0.passageId",
+     "expected": "p9"
+    },
+    {
+     "path": "reviewTasks.1.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.1.reason",
+     "expected": "became_final"
+    },
+    {
+     "path": "reviewTasks.1.assignee",
+     "expected": "finance"
+    },
+    {
+     "path": "reviewTasks.1.passageId",
+     "expected": "p9"
+    },
+    {
+     "path": "reviewTasks.2.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.2.reason",
+     "expected": "became_final"
+    },
+    {
+     "path": "reviewTasks.2.assignee",
+     "expected": "operations"
+    },
+    {
+     "path": "reviewTasks.2.passageId",
+     "expected": "p2"
+    }
+   ]
+  },
+  {
+   "id": "two_removed_passages_with_one_text",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-2",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-06-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "b",
+       "text": "Same words."
+      },
+      {
+       "id": "a",
+       "text": "Same words."
+      },
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-3",
+     "documentVersion": "v3",
+     "retrievedAt": "2026-07-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "c",
+       "text": "Same words."
+      },
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "list-1",
+     "entries": [
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      },
+      {
+       "obligationId": "o-records",
+       "passageId": "p2",
+       "policyId": "archive",
+       "policyOwner": "operations"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "Two passages had the same words and one is left. The first by id, a, counts as moved to c, and b as removed. The obligation of p2 points to no passage of either version.",
+   "checks": [
+    {
+     "path": "events.0.kind",
+     "expected": "passage_removed"
+    },
+    {
+     "path": "events.0.passageId",
+     "expected": "b"
+    },
+    {
+     "path": "events.1.kind",
+     "expected": "passage_renumbered"
+    },
+    {
+     "path": "events.1.previousPassageId",
+     "expected": "a"
+    },
+    {
+     "path": "obligationsWithoutPassage",
+     "expected": [
+      {
+       "passageId": "p2",
+       "obligationId": "o-records",
+       "policyId": "archive"
+      }
+     ]
+    },
+    {
+     "path": "reviewTasks.0.kind",
+     "expected": "map_change_to_obligations"
+    },
+    {
+     "path": "reviewTasks.0.assignee",
+     "expected": "obligation_catalogue_owner"
+    },
+    {
+     "path": "reviewTasks.0.passageId",
+     "expected": "b"
+    }
+   ]
+  },
+  {
+   "id": "first_capture",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": null,
+    "current": {
+     "snapshotId": "snap-2",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-06-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "list-1",
+     "entries": [
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      },
+      {
+       "obligationId": "o-records",
+       "passageId": "p2",
+       "policyId": "archive",
+       "policyOwner": "operations"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "Without an earlier version every passage is new.",
+   "checks": [
+    {
+     "path": "comparison",
+     "expected": "initial_capture"
+    },
+    {
+     "path": "events.0.kind",
+     "expected": "passage_added"
+    },
+    {
+     "path": "events.2.kind",
+     "expected": "passage_added"
+    },
+    {
+     "path": "documentFindings",
+     "expected": []
+    },
+    {
+     "path": "reviewTasks.0.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.0.reason",
+     "expected": "text_changed"
+    },
+    {
+     "path": "reviewTasks.0.assignee",
+     "expected": "finance"
+    },
+    {
+     "path": "reviewTasks.0.passageId",
+     "expected": "p1"
+    },
+    {
+     "path": "reviewTasks.1.kind",
+     "expected": "policy_review"
+    },
+    {
+     "path": "reviewTasks.1.reason",
+     "expected": "text_changed"
+    },
+    {
+     "path": "reviewTasks.1.assignee",
+     "expected": "operations"
+    },
+    {
+     "path": "reviewTasks.1.passageId",
+     "expected": "p2"
+    },
+    {
+     "path": "reviewTasks.2.kind",
+     "expected": "map_change_to_obligations"
+    },
+    {
+     "path": "reviewTasks.2.assignee",
+     "expected": "obligation_catalogue_owner"
+    },
+    {
+     "path": "reviewTasks.2.passageId",
+     "expected": "p3"
+    }
+   ]
+  },
+  {
+   "id": "back_to_a_draft",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-1",
+     "documentVersion": "v1",
+     "retrievedAt": "2026-05-10",
+     "status": "withdrawn",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-06-10",
+     "status": "consultation",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "list-1",
+     "entries": [
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      },
+      {
+       "obligationId": "o-records",
+       "passageId": "p2",
+       "policyId": "archive",
+       "policyOwner": "operations"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "A withdrawn document cannot become a draft again.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "STATUS_REGRESSION"
+    }
+   ]
+  },
+  {
+   "id": "one_obligation_twice",
+   "input": {
+    "requestedAssurance": "none",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-1",
+     "documentVersion": "v1",
+     "retrievedAt": "2026-05-10",
+     "status": "consultation",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-06-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "list-1",
+     "entries": [
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      },
+      {
+       "obligationId": "o-records",
+       "passageId": "p2",
+       "policyId": "archive",
+       "policyOwner": "operations"
+      },
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "The same obligation is listed twice for one passage.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "DUPLICATE_OBLIGATION"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "requestedAssurance": "proof_required",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+     "snapshotId": "snap-1",
+     "documentVersion": "v1",
+     "retrievedAt": "2026-05-10",
+     "status": "consultation",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": null,
+     "effectiveDate": null,
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "current": {
+     "snapshotId": "snap-2",
+     "documentVersion": "v2",
+     "retrievedAt": "2026-06-10",
+     "status": "final",
+     "publicationDate": "2026-04-01",
+     "adoptionDate": "2026-05-01",
+     "effectiveDate": "2027-01-01",
+     "passages": [
+      {
+       "id": "p1",
+       "text": "Report every quarter."
+      },
+      {
+       "id": "p2",
+       "text": "Keep records for five years."
+      },
+      {
+       "id": "p3",
+       "text": "Name a responsible person."
+      }
+     ]
+    },
+    "obligationCatalogue": {
+     "version": "list-1",
+     "entries": [
+      {
+       "obligationId": "o-report",
+       "passageId": "p1",
+       "policyId": "reporting",
+       "policyOwner": "finance"
+      },
+      {
+       "obligationId": "o-records",
+       "passageId": "p2",
+       "policyId": "archive",
+       "policyOwner": "operations"
+      }
+     ]
+    },
+    "emittedEventKeys": []
+   },
+   "reference": "No proof of the complete workload exists.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}

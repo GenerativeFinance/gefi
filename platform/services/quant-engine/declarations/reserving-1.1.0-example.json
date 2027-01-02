@@ -1,0 +1,272 @@
+{
+  "scope": "Observed reserving-1.1.0 output on an authored synthetic triangle. Not an independent oracle.",
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+      2023,
+      2024,
+      2025
+    ],
+    "developmentMonths": [
+      12,
+      24,
+      36
+    ],
+    "triangle": [
+      [
+        "100000000",
+        "150000000",
+        "180000000"
+      ],
+      [
+        "200000000",
+        "300000000",
+        null
+      ],
+      [
+        "300000000",
+        null,
+        null
+      ]
+    ],
+    "paidToDateMinor": [
+      "180000000",
+      "300000000",
+      "300000000"
+    ],
+    "reportedToDateMinor": [
+      "180000000",
+      "350000000",
+      "400000000"
+    ],
+    "aPrioriUltimateMinor": [
+      "200000000",
+      "400000000",
+      "600000000"
+    ],
+    "recoveries": [],
+    "tail": {
+      "factor": "1",
+      "authorId": "actuary",
+      "sourceId": "example-tail",
+      "rationale": "The made-up claims end after 36 months"
+    },
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M92",
+    "modelVersion": "reserving-1.1.0",
+    "configurationSha256": "7fa29ffde48131197179ef2e2ccf0e30d6b74ced36b15c704f9aecc1a76aa7e2",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "method": "chain_ladder",
+    "representation": "cumulative",
+    "cohortPolicy": "annual_january1_cohorts_december31_development_grid_no_interpolation",
+    "roundingPolicy": "half_even_each_cohort_then_aggregate_posted_values",
+    "computationStatus": "computed_provisional",
+    "factors": [
+      {
+        "fromMonth": 12,
+        "toMonth": 24,
+        "pairedAccidentYears": [
+          2023,
+          2024
+        ],
+        "denominatorMinor": "300000000",
+        "numeratorMinor": "450000000",
+        "observedFactor": {
+          "numerator": "3",
+          "denominator": "2"
+        },
+        "selectedFactor": {
+          "numerator": "3",
+          "denominator": "2"
+        },
+        "status": "observed"
+      },
+      {
+        "fromMonth": 24,
+        "toMonth": 36,
+        "pairedAccidentYears": [
+          2023
+        ],
+        "denominatorMinor": "150000000",
+        "numeratorMinor": "180000000",
+        "observedFactor": {
+          "numerator": "6",
+          "denominator": "5"
+        },
+        "selectedFactor": {
+          "numerator": "6",
+          "denominator": "5"
+        },
+        "status": "observed"
+      }
+    ],
+    "tail": {
+      "factor": "1",
+      "authorId": "actuary",
+      "sourceId": "example-tail",
+      "rationale": "The made-up claims end after 36 months"
+    },
+    "overrides": [],
+    "recoveries": [],
+    "cohorts": [
+      {
+        "accidentYear": 2023,
+        "developmentEndDates": [
+          "2023-12-31",
+          "2024-12-31",
+          "2025-12-31"
+        ],
+        "cumulativeMinor": [
+          "100000000",
+          "150000000",
+          "180000000"
+        ],
+        "incrementalMinor": [
+          "100000000",
+          "50000000",
+          "30000000"
+        ],
+        "latestDevelopmentMonth": 36,
+        "paidToDateMinor": "180000000",
+        "reportedToDateMinor": "180000000",
+        "aPrioriUltimateMinor": "200000000",
+        "status": "computed_provisional",
+        "developmentToUltimate": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "rawUltimateMinor": {
+          "numerator": "180000000",
+          "denominator": "1"
+        },
+        "roundingAdjustmentMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "ultimateMinor": "180000000",
+        "outstandingMinor": "0",
+        "ibnrMinor": "0",
+        "caseReserveMinor": "0",
+        "claimPayableMinor": "0",
+        "netRecoveryReceivableMinor": "0",
+        "negativeIbnrReviewRequired": false,
+        "bridgeResidualMinor": "0"
+      },
+      {
+        "accidentYear": 2024,
+        "developmentEndDates": [
+          "2024-12-31",
+          "2025-12-31",
+          "2026-12-31"
+        ],
+        "cumulativeMinor": [
+          "200000000",
+          "300000000",
+          null
+        ],
+        "incrementalMinor": [
+          "200000000",
+          "100000000",
+          null
+        ],
+        "latestDevelopmentMonth": 24,
+        "paidToDateMinor": "300000000",
+        "reportedToDateMinor": "350000000",
+        "aPrioriUltimateMinor": "400000000",
+        "status": "computed_provisional",
+        "developmentToUltimate": {
+          "numerator": "6",
+          "denominator": "5"
+        },
+        "rawUltimateMinor": {
+          "numerator": "360000000",
+          "denominator": "1"
+        },
+        "roundingAdjustmentMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "ultimateMinor": "360000000",
+        "outstandingMinor": "60000000",
+        "ibnrMinor": "10000000",
+        "caseReserveMinor": "50000000",
+        "claimPayableMinor": "60000000",
+        "netRecoveryReceivableMinor": "0",
+        "negativeIbnrReviewRequired": false,
+        "bridgeResidualMinor": "0"
+      },
+      {
+        "accidentYear": 2025,
+        "developmentEndDates": [
+          "2025-12-31",
+          "2026-12-31",
+          "2027-12-31"
+        ],
+        "cumulativeMinor": [
+          "300000000",
+          null,
+          null
+        ],
+        "incrementalMinor": [
+          "300000000",
+          null,
+          null
+        ],
+        "latestDevelopmentMonth": 12,
+        "paidToDateMinor": "300000000",
+        "reportedToDateMinor": "400000000",
+        "aPrioriUltimateMinor": "600000000",
+        "status": "computed_provisional",
+        "developmentToUltimate": {
+          "numerator": "9",
+          "denominator": "5"
+        },
+        "rawUltimateMinor": {
+          "numerator": "540000000",
+          "denominator": "1"
+        },
+        "roundingAdjustmentMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "ultimateMinor": "540000000",
+        "outstandingMinor": "240000000",
+        "ibnrMinor": "140000000",
+        "caseReserveMinor": "100000000",
+        "claimPayableMinor": "240000000",
+        "netRecoveryReceivableMinor": "0",
+        "negativeIbnrReviewRequired": false,
+        "bridgeResidualMinor": "0"
+      }
+    ],
+    "totals": {
+      "ultimateMinor": "1080000000",
+      "paidToDateMinor": "780000000",
+      "reportedToDateMinor": "930000000",
+      "outstandingMinor": "300000000",
+      "ibnrMinor": "150000000",
+      "caseReserveMinor": "150000000",
+      "bridgeResidualMinor": "0"
+    },
+    "runoffBias": "not_run_permitted_historical_study_required",
+    "intervalCoverage": "not_run",
+    "cohortsBehindValuationDate": [],
+    "factorsFromOneYear": [
+      24
+    ]
+  }
+}

@@ -14124,6 +14124,208 @@
     }
   },
   {
+    "id": "esg-materiality-120-2027-01-01",
+    "modelDefinitionId": "model-esg-materiality-scorer",
+    "producer": "gefi_quant.esg_materiality_120.esg_materiality",
+    "fixtureSha256": "762e769dcb76e5f4ea0a2449c7c90db4238fd0ce47e5b30b150c2cca38a868a8",
+    "protocolDigest": "e20ac2ff986c213f2da1943a065908d12f8851778a47c225cfd53d1e81f15c80",
+    "population": [
+      "a_claim_against_the_numbers",
+      "a_claim_that_depends_on_the_value",
+      "a_claim_with_one_number",
+      "a_side_without_evidence",
+      "both-axes-rule",
+      "conflicting-endpoints-ambiguous",
+      "cross-axis-citation-rejected",
+      "equal_at_every_weight",
+      "equal_values_in_two_units",
+      "evidence_that_is_left_out",
+      "one_source_contradicts_itself",
+      "proof-required-blocked",
+      "proof_required_blocked",
+      "reference-double-materiality",
+      "reviewer-agreement-kappa",
+      "supplied-unit-factor",
+      "two_factors_for_one_unit",
+      "two_reviewers",
+      "two_sources_contradict_each_other",
+      "two_topics_with_equal_scores",
+      "weights-not-one-rejected",
+      "without_weights"
+    ],
+    "metrics": {
+      "applicableTopics": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "compositeScore.excludedTopics": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 4
+      },
+      "flags.0.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "flags.0.measured": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "flags.1.sameSource": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "topics.0.determination": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "topics.0.impact.material": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "topics.1.determination": {
+        "unit": "outcome of the calculation",
+        "denominator": 3
+      },
+      "topics.1.impact.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "topics.2.determination": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "topics.2.financial.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "topics.2.impact.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "topics.3.determination": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "topics.3.impact.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "compositeScore": {
+        "unit": "exact weight and places",
+        "denominator": 1
+      },
+      "compositeScore.sensitivity": {
+        "unit": "exact weight and places",
+        "denominator": 2
+      },
+      "compositeScore.ranks": {
+        "unit": "places",
+        "denominator": 5
+      },
+      "compositeScore.sensitivity.0.rankChanges": {
+        "unit": "places",
+        "denominator": 1
+      },
+      "compositeScore.sensitivity.1.maxAbsoluteRankShift": {
+        "unit": "places",
+        "denominator": 1
+      },
+      "compositeScore.scores.air": {
+        "unit": "exact rational score points",
+        "denominator": 2
+      },
+      "compositeScore.scores.governance": {
+        "unit": "exact rational score points",
+        "denominator": 1
+      },
+      "compositeScore.scores.pay": {
+        "unit": "exact rational score points",
+        "denominator": 1
+      },
+      "topics.0.impact.score": {
+        "unit": "exact rational score points",
+        "denominator": 1
+      },
+      "topics.3.financial.score": {
+        "unit": "exact rational score points",
+        "denominator": 1
+      },
+      "excludedEvidence": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 1
+      },
+      "flags": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 8
+      },
+      "interReviewerAgreement": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 1
+      },
+      "unitErrors": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 2
+      },
+      "flags.1.values": {
+        "unit": "unit of the taxonomy for the measure",
+        "denominator": 2
+      },
+      "interReviewerAgreement.0.cohenKappa": {
+        "unit": "exact rational ratio",
+        "denominator": 2
+      },
+      "interReviewerAgreement.0.exactAgreement": {
+        "unit": "exact rational ratio",
+        "denominator": 2
+      },
+      "sourceCoverage": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "sourceCoverage.impact": {
+        "unit": "exact rational ratio",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "e6eb38c049480c38528f9c2254596f6aebba72c568882b8c2484ba2b1899d4e4",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M18",
+      "algorithmVersion": "esg-materiality-1.2.0",
+      "unitlessOutcomes": {
+        "weights-not-one-rejected": {
+          "errorCode": "WEIGHTS_SUM",
+          "field": "weights"
+        },
+        "cross-axis-citation-rejected": {
+          "errorCode": "ASSESSMENT_EVIDENCE_MISMATCH",
+          "field": "e2"
+        },
+        "two_factors_for_one_unit": {
+          "errorCode": "DUPLICATE_CONVERSION",
+          "field": "unitConversions"
+        }
+      }
+    }
+  },
+  {
     "id": "calendar-spread-130-2027-01-01",
     "modelDefinitionId": "model-calendar-spread-optimizer",
     "producer": "gefi_quant.calendar_spread_130.calendar_spread",
@@ -14303,6 +14505,778 @@
         "a-negative-age-limit": {
           "errorCode": "INVALID_INTEGER",
           "field": "maxPriceAgeDays"
+        }
+      }
+    }
+  },
+  {
+    "id": "regulatory-change-120-2027-01-01",
+    "modelDefinitionId": "model-regulatory-change-summariser",
+    "producer": "gefi_quant.regulatory_change_120.regulatory_change",
+    "fixtureSha256": "7bf12a66fc365104e69ed2cc1b8096a73a05ed7cf87c9f816102a8832e33c928",
+    "protocolDigest": "64373e4e6caad65d747ead88dab0ffbfad8a00f19f42ccc9312b0eb233e6d6a1",
+    "population": [
+      "a_draft_changes",
+      "a_draft_is_withdrawn",
+      "a_final_rule_is_replaced",
+      "a_final_rule_is_withdrawn",
+      "back_to_a_draft",
+      "changed_under_the_same_version_name",
+      "draft_becomes_final_with_a_new_text",
+      "draft_becomes_final_with_the_same_text",
+      "duplicate-events-suppressed",
+      "first_capture",
+      "nothing_changes",
+      "one_obligation_twice",
+      "one_passage_gets_a_new_number",
+      "passages_get_new_numbers",
+      "proof-required-blocked",
+      "proof_required_blocked",
+      "reference-consultation-to-final",
+      "retroactive-effective-date",
+      "snapshot-after-asof-rejected",
+      "status-regression-rejected",
+      "still-consultation-monitor",
+      "the_effective_date_moves",
+      "two_removed_passages_with_one_text",
+      "withdrawn-no-policy-update"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 4
+      },
+      "comparison": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 3
+      },
+      "events.0.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 10
+      },
+      "events.0.policyAction": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "events.1.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 5
+      },
+      "events.2.critical": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "events.2.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 3
+      },
+      "events.3.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "events.5.critical": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "reviewTasks.0.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 12
+      },
+      "reviewTasks.0.reason": {
+        "unit": "outcome of the calculation",
+        "denominator": 9
+      },
+      "reviewTasks.1.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 10
+      },
+      "reviewTasks.1.reason": {
+        "unit": "outcome of the calculation",
+        "denominator": 8
+      },
+      "reviewTasks.2.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 6
+      },
+      "reviewTasks.2.reason": {
+        "unit": "outcome of the calculation",
+        "denominator": 4
+      },
+      "reviewTasks.3.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "dateFindings": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 1
+      },
+      "documentFindings": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 4
+      },
+      "events": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 1
+      },
+      "obligationsWithoutPassage": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 4
+      },
+      "passagesWithoutObligation": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 3
+      },
+      "reviewTasks": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 3
+      },
+      "daysUntilEffective": {
+        "unit": "days",
+        "denominator": 5
+      },
+      "events.0.after": {
+        "unit": "status or calendar date",
+        "denominator": 1
+      },
+      "events.0.before": {
+        "unit": "status or calendar date",
+        "denominator": 1
+      },
+      "events.3.after": {
+        "unit": "status or calendar date",
+        "denominator": 1
+      },
+      "events.0.afterText": {
+        "unit": "text of the passage",
+        "denominator": 2
+      },
+      "events.0.beforeText": {
+        "unit": "text of the passage",
+        "denominator": 1
+      },
+      "events.0.passageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 3
+      },
+      "events.0.previousPassageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "events.0.subject": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "events.1.passageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "events.1.previousPassageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "events.1.subject": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "events.2.passageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "events.2.previousPassageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "events.3.passageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "reviewTasks.0.assignee": {
+        "unit": "name in the supplied documents",
+        "denominator": 12
+      },
+      "reviewTasks.0.passageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 12
+      },
+      "reviewTasks.0.previousPassageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "reviewTasks.1.assignee": {
+        "unit": "name in the supplied documents",
+        "denominator": 9
+      },
+      "reviewTasks.1.passageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 9
+      },
+      "reviewTasks.2.assignee": {
+        "unit": "name in the supplied documents",
+        "denominator": 6
+      },
+      "reviewTasks.2.passageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 6
+      },
+      "reviewTasks.3.assignee": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "reviewTasks.3.passageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "2383106e1f7a77696cbe7afc342ab4431fb1bb66934f66cce80e1eb4729cc877",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M17",
+      "algorithmVersion": "regulatory-change-1.2.0",
+      "unitlessOutcomes": {
+        "status-regression-rejected": {
+          "errorCode": "STATUS_REGRESSION",
+          "field": "current.status"
+        },
+        "snapshot-after-asof-rejected": {
+          "errorCode": "SNAPSHOT_AFTER_ASOF",
+          "field": "current.retrievedAt"
+        },
+        "back_to_a_draft": {
+          "errorCode": "STATUS_REGRESSION",
+          "field": "current.status"
+        },
+        "one_obligation_twice": {
+          "errorCode": "DUPLICATE_OBLIGATION",
+          "field": "obligationCatalogue"
+        }
+      }
+    }
+  },
+  {
+    "id": "monte-carlo-110-2027-01-01",
+    "modelDefinitionId": "model-monte-carlo-simulation-service",
+    "producer": "gefi_quant.monte_carlo_110.monte_carlo",
+    "fixtureSha256": "2f8d5371b151f9d952e41aea5050e5bbe58c0583aefea76b0b25b41c98fe7a52",
+    "protocolDigest": "31f5622edb1cffe9d92eeb8929a97232a76590aadee3ceb789865b6251396ce4",
+    "population": [
+      "a_level_of_zero",
+      "arithmetic-drift-sampled",
+      "currency-rejected",
+      "log-return-mean-single-path",
+      "non-psd-correlation",
+      "one_name_for_two_indices",
+      "proof_required_blocked",
+      "resource-limit",
+      "singular-perfect-correlation",
+      "the_other_meaning_of_growth",
+      "the_two_meanings_of_growth",
+      "two_indices_that_never_move",
+      "zero-volatility-constant",
+      "zero-volatility-four-steps"
+    ],
+    "metrics": {
+      "calibrationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "driftConvention": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "modelVersion": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "terminal.0.quantileStandardErrorMethod": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "trainedGenerativeModel": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 5
+      },
+      "endDate": {
+        "unit": "calendar date",
+        "denominator": 3
+      },
+      "failedSampleCount": {
+        "unit": "paths",
+        "denominator": 3
+      },
+      "terminal.0.batchPathsUsed": {
+        "unit": "paths",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 5
+      },
+      "meanPath": {
+        "unit": "dimensionless index level",
+        "denominator": 2
+      },
+      "samplePaths": {
+        "unit": "dimensionless index level",
+        "denominator": 1
+      },
+      "samplePaths.0.levels.1.0": {
+        "unit": "dimensionless index level",
+        "denominator": 1
+      },
+      "terminal.0.analyticMean": {
+        "unit": "dimensionless index level",
+        "denominator": 5
+      },
+      "terminal.0.meanErrorFromDeclaredProcess": {
+        "unit": "dimensionless index level",
+        "denominator": 1
+      },
+      "terminal.0.terminalMean": {
+        "unit": "dimensionless index level",
+        "denominator": 3
+      },
+      "terminal.1.analyticMean": {
+        "unit": "dimensionless index level",
+        "denominator": 2
+      },
+      "terminal.1.quantiles.0.level": {
+        "unit": "dimensionless index level",
+        "denominator": 1
+      },
+      "terminal.1.quantiles.2.standardError": {
+        "unit": "dimensionless index level",
+        "denominator": 1
+      },
+      "terminal.1.quantiles.4.level": {
+        "unit": "dimensionless index level",
+        "denominator": 1
+      },
+      "terminal.1.terminalMean": {
+        "unit": "dimensionless index level",
+        "denominator": 1
+      },
+      "terminal.0.analyticSecondMoment": {
+        "unit": "squared index level",
+        "denominator": 3
+      },
+      "terminal.0.terminalSecondMoment": {
+        "unit": "squared index level",
+        "denominator": 1
+      },
+      "terminal.0.meanStandardError": {
+        "unit": "index level or null",
+        "denominator": 2
+      },
+      "terminal.0.terminalSampleVariance": {
+        "unit": "squared index level or null",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "dfa1b379bac922e4d739458ebe7a04cef2fe31cd8ec0e86c54840399896eac75",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M88",
+      "algorithmVersion": "monte-carlo-1.1.0",
+      "unitlessOutcomes": {
+        "non-psd-correlation": {
+          "errorCode": "CORRELATION_NOT_PSD",
+          "field": "correlation"
+        },
+        "resource-limit": {
+          "errorCode": "SIMULATION_RESOURCE_LIMIT",
+          "field": "paths_steps_states"
+        },
+        "currency-rejected": {
+          "errorCode": "UNSUPPORTED_SIMULATION_POLICY",
+          "field": "policy"
+        },
+        "one_name_for_two_indices": {
+          "errorCode": "DUPLICATE_STATE",
+          "field": "a"
+        },
+        "a_level_of_zero": {
+          "errorCode": "INITIAL_INDEX_DOMAIN",
+          "field": "index"
+        }
+      }
+    }
+  },
+  {
+    "id": "reserving-110-2027-01-01",
+    "modelDefinitionId": "model-reserving-engine",
+    "producer": "gefi_quant.reserving_110.reserving",
+    "fixtureSha256": "d6f9576a96a0f1a48aeece316fdf2c89f5b9d7bcd1d03f5a649fbb595f5aecaa",
+    "protocolDigest": "b2fdcca6c8255598d60d76e4601082a54b467df252318de70957a68533ace7d9",
+    "population": [
+      "a_balance_that_differs_from_the_triangle",
+      "a_cell_of_the_future",
+      "a_fall_without_an_explanation",
+      "a_valuation_in_the_middle_of_a_year",
+      "a_year_without_any_number",
+      "chain_ladder",
+      "incremental",
+      "incurred_bf",
+      "internal_incremental_gap",
+      "missing_tail",
+      "one_year_is_behind",
+      "override",
+      "paid_bf",
+      "proof_required_blocked",
+      "recovery",
+      "sparse",
+      "tail",
+      "the_analyst_replaces_the_thin_factor",
+      "the_newest_year_of_claims_is_missing",
+      "zero_denominator"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "cohorts.0.cumulativeMinor": {
+        "unit": "list of USD minor units or null",
+        "denominator": 2
+      },
+      "cohorts.0.incrementalMinor": {
+        "unit": "list of USD minor units or null",
+        "denominator": 1
+      },
+      "cohorts.0.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "cohorts.2.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 4
+      },
+      "factors.0.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "factors.1.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "modelVersion": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "cohorts.0.ultimateMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 2
+      },
+      "cohorts.1.rawUltimateMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 1
+      },
+      "cohorts.1.ultimateMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 7
+      },
+      "cohorts.2.rawUltimateMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 1
+      },
+      "cohorts.2.roundingAdjustmentMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 1
+      },
+      "cohorts.2.ultimateMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 9
+      },
+      "totals.ibnrMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 1
+      },
+      "totals.outstandingMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 5
+      },
+      "totals.ultimateMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 1
+      },
+      "cohortsBehindValuationDate": {
+        "unit": "list of accident years with their ages in months",
+        "denominator": 5
+      },
+      "factors.0.selectedFactor": {
+        "unit": "ratio",
+        "denominator": 2
+      },
+      "factorsFromOneYear": {
+        "unit": "list of ages in months",
+        "denominator": 6
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 3
+      },
+      "totals": {
+        "unit": "no result",
+        "denominator": 1
+      },
+      "valuationDate": {
+        "unit": "calendar date",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "8a019b4704324bc45a10d25a7a06ec40ae58c9a1fae11574bf0d29e1eeb17dd6",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M92",
+      "algorithmVersion": "reserving-1.1.0",
+      "unitlessOutcomes": {
+        "a_cell_of_the_future": {
+          "errorCode": "FUTURE_TRIANGLE_CELL",
+          "field": "triangle"
+        },
+        "a_fall_without_an_explanation": {
+          "errorCode": "UNDOCUMENTED_RECOVERY",
+          "field": "recoveries"
+        },
+        "a_balance_that_differs_from_the_triangle": {
+          "errorCode": "BASIS_LATEST_MISMATCH",
+          "field": "triangle/balances"
+        }
+      }
+    }
+  },
+  {
+    "id": "wallet-risk-110-2027-01-01",
+    "modelDefinitionId": "model-wallet-risk-scorer",
+    "producer": "gefi_quant.wallet_risk_110.wallet_risk",
+    "fixtureSha256": "747345f3dd17775af76dff4e2fa69180490c6ce6973ab67939acf8552d871b74",
+    "protocolDigest": "7bb6db4a23ec12d2c61b2239ee29cf4746c3e7b9660272c2cf5244c903d14f6e",
+    "population": [
+      "a_direct_hit",
+      "a_label_that_was_withdrawn",
+      "a_shorter_way",
+      "a_transfer_of_nothing",
+      "a_transfer_that_is_not_final",
+      "a_weak_cluster_link",
+      "an_old_label_of_the_wallet",
+      "an_old_sanctions_label",
+      "bitcoin-bech32",
+      "bitcoin-v1-bech32-constant",
+      "evm-mixed-case",
+      "finality-depth",
+      "hop-limit",
+      "labels_of_another_chain",
+      "lowered-cluster-floor",
+      "many_small_transfers",
+      "missing-canonical-block",
+      "mixed_case_address",
+      "money_from_another_chain",
+      "no_label_at_all",
+      "nothing_found",
+      "proof-required-blocked",
+      "proof_required_blocked",
+      "reference-graph",
+      "reorg-removes-path",
+      "two_reasons_at_once"
+    ],
+    "metrics": {
+      "addressValidation": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "compositeScore": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 3
+      },
+      "dimensions.0.exposureState": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "excludedTransfers.1.reason": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "labelDecisions.0.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "labelDecisions.4.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "labelDecisions.5.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "labelDecisions.6.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "labelDecisions.7.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "manualReviewRequired": {
+        "unit": "outcome of the calculation",
+        "denominator": 15
+      },
+      "modelVersion": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "resultMeaning": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 4
+      },
+      "dimensions.0.inbound.directObservedBaseUnitsByAttributionBasis.observed_attribution": {
+        "unit": "token base units",
+        "denominator": 1
+      },
+      "dimensions.0.inbound.indirectLargestSinglePathUpperBoundBaseUnits": {
+        "unit": "token base units",
+        "denominator": 3
+      },
+      "dimensions.1.inbound.directObservedBaseUnitsByAttributionBasis.observed_attribution": {
+        "unit": "token base units",
+        "denominator": 1
+      },
+      "dimensions.1.outbound.directObservedBaseUnitsByAttributionBasis.observed_attribution": {
+        "unit": "token base units",
+        "denominator": 1
+      },
+      "dimensions.3.inbound.directObservedBaseUnitsByAttributionBasis.inferred_cluster": {
+        "unit": "token base units",
+        "denominator": 1
+      },
+      "inboundReconciliation.dustExcludedBaseUnits": {
+        "unit": "token base units",
+        "denominator": 1
+      },
+      "inboundReconciliation.unattributedCounterpartyBaseUnits": {
+        "unit": "token base units",
+        "denominator": 1
+      },
+      "dimensions.0.inbound.nearestHops": {
+        "unit": "transfers between the two addresses",
+        "denominator": 1
+      },
+      "dimensions.0.inbound.sources.0.evidencePath": {
+        "unit": "ordered names of transfers",
+        "denominator": 2
+      },
+      "dimensions.2.inbound.sources.0.attribution.clusterId": {
+        "unit": "name in the supplied data",
+        "denominator": 1
+      },
+      "uncertainClusterLinks.0.clusterId": {
+        "unit": "name in the supplied data",
+        "denominator": 1
+      },
+      "unresolvedBridgeBoundaries.0.counterpartChain": {
+        "unit": "name in the supplied data",
+        "denominator": 1
+      },
+      "unresolvedBridgeBoundaries.0.transferId": {
+        "unit": "name in the supplied data",
+        "denominator": 1
+      },
+      "excludedTransfers": {
+        "unit": "list of findings, each with its own unit",
+        "denominator": 1
+      },
+      "labelDecisions": {
+        "unit": "list of findings, each with its own unit",
+        "denominator": 1
+      },
+      "openPoints": {
+        "unit": "list of findings, each with its own unit",
+        "denominator": 20
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 3
+      },
+      "inboundReconciliation": {
+        "unit": "token base units by part",
+        "denominator": 1
+      },
+      "manualReviewReasons": {
+        "unit": "ordered reasons for a manual review",
+        "denominator": 18
+      },
+      "reasonCodes": {
+        "unit": "ordered reasons for a manual review",
+        "denominator": 10
+      }
+    },
+    "archivedObservationsSha256": "5d0e6c10f93a7b446d31f80ec5654ac17e7805e4c111c6ccf3f8a82c846131f3",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M85",
+      "algorithmVersion": "wallet-risk-1.1.0",
+      "unitlessOutcomes": {
+        "bitcoin-v1-bech32-constant": {
+          "errorCode": "ADDRESS_CHAIN_MISMATCH",
+          "field": "subjectAddress"
+        },
+        "evm-mixed-case": {
+          "errorCode": "ADDRESS_CASE_UNSUPPORTED",
+          "field": "subjectAddress"
+        },
+        "missing-canonical-block": {
+          "errorCode": "MISSING_CANONICAL_BLOCK",
+          "field": "canonicalBlocks"
+        },
+        "mixed_case_address": {
+          "errorCode": "ADDRESS_CASE_UNSUPPORTED",
+          "field": "subjectAddress"
         }
       }
     }

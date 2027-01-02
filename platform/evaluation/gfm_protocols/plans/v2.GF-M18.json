@@ -1,0 +1,261 @@
+{
+  "version": "v2",
+  "registeredAt": "2027-01-01",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic rule-based models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2027-01-01, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M18",
+  "issue": 131,
+  "modelDefinitionId": "model-esg-materiality-scorer",
+  "engine": "gefi_quant.esg_materiality_120",
+  "population": {
+    "study": "esg-materiality-120-2027-01-01",
+    "inputSha256": "762e769dcb76e5f4ea0a2449c7c90db4238fd0ce47e5b30b150c2cca38a868a8",
+    "caseIds": [
+      "reference-double-materiality",
+      "both-axes-rule",
+      "supplied-unit-factor",
+      "conflicting-endpoints-ambiguous",
+      "reviewer-agreement-kappa",
+      "weights-not-one-rejected",
+      "cross-axis-citation-rejected",
+      "proof-required-blocked",
+      "two_topics_with_equal_scores",
+      "equal_at_every_weight",
+      "one_source_contradicts_itself",
+      "two_sources_contradict_each_other",
+      "equal_values_in_two_units",
+      "a_claim_against_the_numbers",
+      "a_claim_that_depends_on_the_value",
+      "a_claim_with_one_number",
+      "evidence_that_is_left_out",
+      "a_side_without_evidence",
+      "two_reviewers",
+      "without_weights",
+      "two_factors_for_one_unit",
+      "proof_required_blocked"
+    ],
+    "perturbationGrid": {
+      "financialWeight": {
+        "case": "reference-double-materiality",
+        "framework.weights.financial": [
+          "0.25",
+          "0.75"
+        ],
+        "framework.weights.impact": "1 - financial weight, as a decimal string"
+      },
+      "combination": {
+        "case": "reference-double-materiality",
+        "framework.combination": [
+          "financial_only",
+          "impact_only"
+        ]
+      },
+      "industry": {
+        "case": "reference-double-materiality",
+        "boundary.industry": "mining"
+      },
+      "unsupportedCitation": {
+        "case": "reference-double-materiality",
+        "appendedAssessment": [
+          {
+            "topic": "labour",
+            "axis": "impact",
+            "reviewer": "ana",
+            "score": 1,
+            "evidenceIds": [
+              "e9"
+            ]
+          },
+          {
+            "topic": "water",
+            "axis": "impact",
+            "reviewer": "ana",
+            "score": 1,
+            "evidenceIds": [
+              "e6"
+            ]
+          }
+        ]
+      },
+      "appliesTo": "seven executions derived from reference-double-materiality: financial weight 0.25 and 0.75 (impact weight the complement, sensitivityDelta unchanged); combination financial_only and impact_only; boundary industry mining; and, separately, one appended assessment citing out-of-boundary evidence e9 or unit-inconsistent evidence e6 (both must be rejected)",
+      "equalScores": {
+        "case": "two_topics_with_equal_scores",
+        "framework.weights.financial": [
+          "0",
+          "0.25",
+          "0.5",
+          "0.75",
+          "1"
+        ],
+        "framework.weights.impact": "1 - financial weight, as a decimal string",
+        "framework.combination": [
+          "either_axis",
+          "both_axes",
+          "financial_only",
+          "impact_only"
+        ],
+        "appliesTo": "every combination of weight and rule"
+      },
+      "contradictingValues": {
+        "case": "two_sources_contradict_each_other",
+        "sourceId of every measurement": [
+          "as supplied",
+          "all the same",
+          "all different"
+        ],
+        "value factor of the first measurement": [
+          "1",
+          "0.5",
+          "1.1"
+        ],
+        "appliesTo": "every combination; a factor multiplies the supplied value of the first measurement in the list"
+      }
+    }
+  },
+  "baseline": {
+    "kind": "independent recomputation",
+    "source": "The recomputation of v1 from the supplied evidence and scores, with exact fractions. Places and contradicting values are built again from the input, without the code of the engine."
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 68,
+      "description": "Every hand-derived check of the frozen esg-materiality-120-2027-01-01 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "version-and-scope-violation-count",
+      "metricId": "version-and-scope-violation-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points): taxonomy id/version and framework id/version/combination/scaleMax/materialityThreshold differing from the inputs; applicableTopics differing from the supplied topics whose industries contain * or boundary.industry; excludedEvidence differing from the recomputed (evidenceId, reason) set (topic_not_applicable_to_industry, then outside_reporting_boundary, then unit_inconsistent); and any excluded evidence id appearing in a topic axis evidenceIds or flag"
+    },
+    {
+      "id": "unit-consistency-violation-count",
+      "metricId": "unit-consistency-violation-count",
+      "unit": "measurements",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), in-scope measurements misclassified: a measurement whose unit is neither the taxonomy canonical unit of its metric nor converted by a supplied (from, to) factor must appear in unitErrors and be excluded as unit_inconsistent, and every other in-scope measurement must not; plus conflicting_measurements flag values differing from value * supplied factor (exact rationals) of the cited evidence"
+    },
+    {
+      "id": "missing-evidence-violation-count",
+      "metricId": "missing-evidence-violation-count",
+      "unit": "topic axes",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), per applicable topic: an axis with no recomputed in-scope evidence whose status is not insufficient_evidence or whose material is not null; and a topic whose material or determination differs from the framework combination recomputed with three-valued logic (either_axis: true if any true, false if both false, else unknown; both_axes: false if any false, true if both true, else unknown; financial_only/impact_only: that axis), so that no topic becomes not_material by omission"
+    },
+    {
+      "id": "aggregation-recomputation-mismatch-count",
+      "metricId": "aggregation-recomputation-mismatch-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), exact-rational recomputations that disagree with the output: per assessed axis the median of reviewer scores and material = median >= materialityThreshold; per reviewer pair with shared items the exact agreement share and Cohen kappa over categories 0..scaleMax (null when expected agreement is 1); sourceCoverage per axis = applicable topics with evidence on that axis / applicable topics; composite scores w*financial + (1-w)*impact over topics assessed on both axes, ranks as 1 plus the number of topics with a higher score, so that equal scores share a rank, and rank changes at w -/+ sensitivityDelta within [0,1]"
+    },
+    {
+      "id": "unsupported-emission-count",
+      "metricId": "unsupported-emission-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions over every execution (reference cases and grid points) that return computationStatus computed although requestedAssurance is proof_required (must be blocked with code UNSUPPORTED_CAPABILITY), framework weights do not sum to one, or an assessment cites evidence that is not in scope or belongs to another topic or axis"
+    },
+    {
+      "id": "same-measure-conflict-mismatch-count",
+      "metricId": "same-measure-conflict-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution: the conflicting_measurements flags differ from one flag for each pair of in-scope measurements of one metric and one date whose values in the taxonomy unit differ, with both evidence ids in ascending order, both exact values in that order, the unit, and sameSource true exactly when both come from one sourceId"
+    },
+    {
+      "id": "list-order-change-count",
+      "metricId": "list-order-change-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution: the output changes when the lists evidence, assessments, unitConversions and taxonomy.topics are all reversed. Only configurationSha256 is left out of this comparison, because it is the digest of the input with its lists in their order"
+    },
+    {
+      "id": "name-decides-rank-count",
+      "metricId": "name-decides-rank-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution with a composite score: the scores and ranks by topic change when every topic id is replaced by one that sorts in the reverse order, after translating the ids back"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "inter-reviewer-kappa-reference",
+      "unit": "ratio",
+      "method": "Cohen kappa of the ana/ben pair for reference-double-materiality"
+    },
+    {
+      "metricId": "source-coverage-impact-reference",
+      "unit": "ratio",
+      "method": "sourceCoverage impact for reference-double-materiality"
+    },
+    {
+      "metricId": "source-coverage-financial-reference",
+      "unit": "ratio",
+      "method": "sourceCoverage financial for reference-double-materiality"
+    },
+    {
+      "metricId": "composite-rank-shift-max",
+      "unit": "ranks",
+      "method": "largest maxAbsoluteRankShift over the sensitivity variants of reference-double-materiality and the financial-weight grid points"
+    },
+    {
+      "metricId": "composite-weight-sensitivity-governance",
+      "unit": "score points",
+      "method": "governance composite score at financial weight 0.75 minus at 0.25"
+    },
+    {
+      "metricId": "insufficient-evidence-axis-count",
+      "unit": "topic axes",
+      "method": "topic axes with status insufficient_evidence over computed reference cases"
+    },
+    {
+      "metricId": "topics-sharing-a-rank-count",
+      "unit": "topics",
+      "method": "Topics whose rank another topic of the same execution also has, over every computed execution"
+    },
+    {
+      "metricId": "same-source-conflict-count",
+      "unit": "flags",
+      "method": "conflicting_measurements flags with sameSource true, over every computed execution"
+    }
+  ]
+}

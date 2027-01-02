@@ -1,0 +1,131 @@
+{
+  "model": "GF-M66",
+  "module": "gefi_quant/hft_exact_clock.py",
+  "producerVersion": "l2-replay-exact-clock-1.0.0",
+  "note": "Clocks, coverage of labels and limits of this version. The replay of the book is in the version it calls.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "hft_exact_clock.py",
+      "old": "VERSION = \"l2-replay",
+      "new": "VERSION = \"l2-replay",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "leading-zero",
+      "rule": "a time has one spelling",
+      "file": "hft_exact_clock.py",
+      "old": "r\"0|[1-9][0-9]{0,18}\"",
+      "new": "r\"[0-9]{1,19}\"",
+      "expectedFailingTests": [
+        "test_m66_hft_exact_clock.HftExactClockTests.test_canonical_clock_validation_and_upper_boundary"
+      ]
+    },
+    {
+      "id": "number-as-time",
+      "rule": "a time is text",
+      "file": "hft_exact_clock.py",
+      "old": "not isinstance(value, str) or not re.fullmatch(r\"0|[1-9][0-9]{0,18}\", value)",
+      "new": "not re.fullmatch(r\"0|[1-9][0-9]{0,18}\", str(value))",
+      "expectedFailingTests": [
+        "test_m66_hft_exact_clock.HftExactClockTests.test_canonical_clock_validation_and_upper_boundary"
+      ]
+    },
+    {
+      "id": "label-after-coverage",
+      "rule": "a label after the end of the data is not used",
+      "file": "hft_exact_clock.py",
+      "old": "+ normal[\"labelHorizonNs\"] > coverage",
+      "new": "+ normal[\"labelHorizonNs\"] > MAX_CLOCK * 2",
+      "expectedFailingTests": [
+        "test_m66_hft_exact_clock.HftExactClockTests.test_canonical_clock_validation_and_upper_boundary",
+        "test_m66_hft_exact_clock.HftExactClockTests.test_declared_coverage_boundary_zero_labels_and_all_unavailable",
+        "test_m66_hft_exact_clock.HftExactClockTests.test_high_clock_independent_book_label_and_loss",
+        "test_m66_hft_exact_clock_110.LateSnapshotTests.test_random_arrival_orders_match_an_independent_replay"
+      ]
+    },
+    {
+      "id": "label-at-the-end",
+      "rule": "a label on the last moment of the data counts",
+      "file": "hft_exact_clock.py",
+      "old": "+ normal[\"labelHorizonNs\"] > coverage",
+      "new": "+ normal[\"labelHorizonNs\"] >= coverage",
+      "expectedFailingTests": [
+        "test_m66_hft_exact_clock.HftExactClockTests.test_declared_coverage_boundary_zero_labels_and_all_unavailable",
+        "test_m66_hft_exact_clock.HftExactClockTests.test_high_clock_independent_book_label_and_loss"
+      ]
+    },
+    {
+      "id": "wrong-baseline",
+      "rule": "the plain forecast is no change",
+      "file": "hft_exact_clock.py",
+      "old": "zero += change**2",
+      "new": "zero += forecast**2",
+      "expectedFailingTests": [
+        "test_m66_hft_exact_clock.HftExactClockTests.test_high_clock_independent_book_label_and_loss",
+        "test_m66_hft_exact_clock_110.LateSnapshotTests.test_random_arrival_orders_match_an_independent_replay"
+      ]
+    },
+    {
+      "id": "uncounted-label",
+      "rule": "every used label is counted",
+      "file": "hft_exact_clock.py",
+      "old": "used += 1",
+      "new": "used += 2",
+      "expectedFailingTests": [
+        "test_m66_hft_exact_clock.HftExactClockTests.test_declared_coverage_boundary_zero_labels_and_all_unavailable",
+        "test_m66_hft_exact_clock.HftExactClockTests.test_high_clock_independent_book_label_and_loss",
+        "test_m66_hft_exact_clock_110.LateSnapshotTests.test_random_arrival_orders_match_an_independent_replay"
+      ]
+    },
+    {
+      "id": "work-without-sorting",
+      "rule": "sorting the book is work too",
+      "file": "hft_exact_clock.py",
+      "old": " + 2*s*d*b*b.bit_length()",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m66_hft_exact_clock_110.LateSnapshotTests.test_second_replay_is_counted_and_refused_before_any_work",
+        "test_revised_version_limits.ClockLimits.test_the_work_is_counted_as_declared"
+      ]
+    },
+    {
+      "id": "work-limit",
+      "rule": "too much work is refused before the replay",
+      "file": "hft_exact_clock.py",
+      "old": "if work > MAX_WORK:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_m66_hft_exact_clock.HftExactClockTests.test_budget_and_snapshot_limits_refuse_before_calling_legacy",
+        "test_revised_version_limits.ClockLimits.test_the_work_is_counted_as_declared"
+      ]
+    },
+    {
+      "id": "level-limit",
+      "rule": "too many price levels are refused",
+      "file": "hft_exact_clock.py",
+      "old": "if levels > MAX_SNAPSHOT_LEVELS:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_m66_hft_exact_clock.HftExactClockTests.test_budget_and_snapshot_limits_refuse_before_calling_legacy",
+        "test_revised_version_limits.ClockLimits.test_messages_and_price_levels"
+      ]
+    },
+    {
+      "id": "times-as-numbers",
+      "rule": "times leave as text",
+      "file": "hft_exact_clock.py",
+      "old": "return str(value)",
+      "new": "return value",
+      "expectedFailingTests": [
+        "test_m66_hft_exact_clock.HftExactClockTests.test_all_clocks_and_large_gap_count_remain_strings_after_json",
+        "test_m66_hft_exact_clock.HftExactClockTests.test_hawkes_analytic_and_exact_output_clocks",
+        "test_m66_hft_exact_clock.HftExactClockTests.test_high_clock_independent_book_label_and_loss",
+        "test_m66_hft_exact_clock.HftExactClockTests.test_legacy_five_case_features_and_recovery_preserved",
+        "test_m66_hft_exact_clock.HftExactClockTests.test_no_future_feature_leakage_and_delay",
+        "test_m66_hft_exact_clock_110.LateSnapshotTests.test_late_snapshot_after_a_gap_does_not_restore_the_book"
+      ]
+    }
+  ]
+}

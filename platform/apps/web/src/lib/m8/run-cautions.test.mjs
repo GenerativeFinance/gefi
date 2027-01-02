@@ -22,7 +22,8 @@ test("every rule names a field that the version of its model returns, of a kind 
     for (const [path, text] of rules) {
       const found = schemasAt(outputSchema, path);
       assert.ok(found.some(node => ["integer", "array"].includes(node.type) || node.enum?.every(Array.isArray) || node.properties?.numerator), `${experimentId} ${path}`);
-      assert.equal(path === "warnings", !text.includes("{n}"), `${experimentId} ${path}`);
+      // These two lists hold at most one kind of finding, so a number would say nothing.
+      assert.equal(["warnings", "documentFindings"].includes(path), !text.includes("{n}"), `${experimentId} ${path}`);
       assert.match(text, /\.$/);
     }
   }

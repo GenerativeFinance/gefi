@@ -122,6 +122,41 @@ const bookRequest = z.looseObject({ venueId: z.string(), clockSource: z.string()
 const bookSignals = z.looseObject({ model: z.literal("GF-M66"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), venueId: z.string(), clockSource: z.string(), dataCoverageEndNs: clockText, input: z.unknown(),
   signalByDelay: z.array(z.looseObject({ observationDelayNs: clockText, emittedCount: z.number(), labelledCount: z.number(), meanSquaredError: z.unknown(),
     samples: z.array(z.looseObject({ sampleTimeNs: clockText, status: z.string(), label: z.unknown().optional() })) })) });
+// GF-M17 compares two versions of a document. A person confirms that a rule applies, so the result may not say that it does.
+const ruleDocument = z.looseObject({ documentVersion: z.string(), status: z.string(), publicationDate: z.string().nullable(), adoptionDate: z.string().nullable(), effectiveDate: z.string().nullable(),
+  passages: z.array(z.object({ id: z.string(), text: z.string() })) });
+const ruleRequest = z.looseObject({ sourceId: z.string(), jurisdiction: z.string(), asOfDate: z.string(), predecessor: ruleDocument.nullable(), current: ruleDocument, emittedEventKeys: z.array(z.string()),
+  obligationCatalogue: z.object({ version: z.string(), entries: z.array(z.object({ obligationId: z.string(), passageId: z.string(), policyId: z.string(), policyOwner: z.string() })) }) });
+const ruleTask = z.looseObject({ eventKey: z.string(), assignee: z.string(), obligationId: z.string().optional(), policyId: z.string().optional(), applicability: z.enum(["unconfirmed_human_review_required", "unassessed"]) });
+const ruleChanges = z.looseObject({ model: z.literal("GF-M17"), modelVersion: z.string(), computationStatus: z.literal("computed"), legalApplicability: z.literal("human_confirmation_required"), summaryText: z.literal("not_generated"),
+  sourceId: z.string(), jurisdiction: z.string(), documentVersion: z.string(), status: z.string(), dates: z.unknown(), daysUntilEffective: z.number().nullable(), comparison: z.string(), obligationCatalogueVersion: z.string(),
+  events: z.array(z.looseObject({ eventKey: z.string(), kind: z.string(), passageId: z.string().optional(), previousPassageId: z.string().optional(), beforeText: z.string().optional(), afterText: z.string().optional() })),
+  suppressedDuplicateEventKeys: z.array(z.string()), reviewTasks: z.array(ruleTask), passagesWithoutObligation: z.array(z.string()), obligationsWithoutPassage: z.array(z.looseObject({ passageId: z.string() })) });
+// GF-M88 draws random paths of made-up indices. The levels are binary numbers, and no amount of money occurs.
+const randomLevel = z.number().positive(), randomSpread = z.number().nonnegative().nullable();
+const randomPathRequest = z.looseObject({ rng: z.string(), seed: z.string(), stream: z.string(), startDate: z.string(), stepDays: z.number(), steps: z.number(), paths: z.number(), samplePaths: z.number(),
+  driftConvention: z.enum(["arithmetic_sde_drift", "log_return_mean"]), states: z.array(z.object({ id: z.string(), initialLevel: randomLevel, annualDriftPpm: z.number(), annualVolatilityPpm: z.number() })) });
+const randomPaths = z.looseObject({ model: z.literal("GF-M88"), modelVersion: z.string(), computationStatus: z.literal("computed"), calibrationStatus: z.literal("not_calibrated"), trainedGenerativeModel: z.literal(false), failedSampleCount: z.literal(0),
+  rng: z.string(), seed: z.string(), stream: z.string(), startDate: z.string(), endDate: z.string(), paths: z.number(), steps: z.number(), driftConvention: z.string(),
+  terminal: z.array(z.looseObject({ id: z.string(), terminalMean: randomLevel, terminalSampleVariance: randomSpread, meanStandardError: randomSpread, analyticMean: randomLevel, meanErrorFromDeclaredProcess: z.number(),
+    quantiles: z.array(z.object({ probability: z.number(), level: randomLevel, standardError: randomSpread })).length(5) })),
+  meanPath: z.array(z.array(randomLevel)).min(1), samplePaths: z.array(z.object({ pathIndex: z.number(), levels: z.array(z.array(randomLevel)) })) });
+// GF-M92 projects supplied claims. Nothing in it is an opinion of an actuary, and the amounts have no range.
+const claimsBalances = z.array(z.string().nullable()), claimsRatio = z.object({ numerator: z.string(), denominator: z.string() });
+const claimsTriangle = moneyContext.extend({ valuationDate: z.string(), basis: z.enum(["paid", "incurred"]), method: z.enum(["chain_ladder", "bornhuetter_ferguson"]), representation: z.string(),
+  accidentYears: z.array(z.number()), developmentMonths: z.array(z.number()), paidToDateMinor: claimsBalances, reportedToDateMinor: claimsBalances, aPrioriUltimateMinor: claimsBalances,
+  tail: z.unknown(), overrides: z.unknown(), recoveries: z.unknown() });
+const claimsYear = { accidentYear: z.number(), latestDevelopmentMonth: z.number().nullable(), aPrioriUltimateMinor: z.string().nullable() };
+const claimsReserves = moneyContext.extend({ model: z.literal("GF-M92"), modelVersion: z.string(), computationStatus: z.string(), valuationDate: z.string(), basis: z.string(), method: z.string(), representation: z.string(),
+  tail: z.unknown(), overrides: z.unknown(), recoveries: z.unknown(), intervalCoverage: z.literal("not_run"),
+  factors: z.array(z.looseObject({ fromMonth: z.number(), status: z.string(), pairedAccidentYears: z.array(z.number()) })),
+  cohorts: z.array(z.discriminatedUnion("status", [
+    z.looseObject({ ...claimsYear, status: z.literal("computed_provisional"), paidToDateMinor: z.string(), reportedToDateMinor: z.string(), ultimateMinor: z.string(), outstandingMinor: z.string(), ibnrMinor: z.string(), caseReserveMinor: z.string(),
+      developmentToUltimate: claimsRatio, rawUltimateMinor: claimsRatio }),
+    z.looseObject({ ...claimsYear, status: z.enum(["unavailable_no_observed_maturity", "unavailable_incremental_gap", "unavailable_paid_or_reported_balance", "unavailable_tail_assumption", "unavailable_development_factor", "unavailable_prior_or_bf_cdf_below_one"]),
+      paidToDateMinor: z.string().nullable(), reportedToDateMinor: z.string().nullable(), ultimateMinor: z.null(), outstandingMinor: z.null(), ibnrMinor: z.null() })])),
+  totals: z.object({ ultimateMinor: z.string(), paidToDateMinor: z.string(), reportedToDateMinor: z.string(), outstandingMinor: z.string(), ibnrMinor: z.string(), caseReserveMinor: z.string(), bridgeResidualMinor: z.literal("0") }).nullable(),
+  cohortsBehindValuationDate: z.array(z.unknown()), factorsFromOneYear: z.array(z.number()) });
 // GF-M63 compares two supplied contract prices. An old price is used and marked, as the owner decided, and a result is no forecast.
 const pricedLegs = <T extends z.ZodType>(leg: T) => z.looseObject({ near: leg, far: leg });
 const calendarRequest = z.looseObject({ contractType: z.string(), currency: z.string(), valuationDate: z.string(), maxPriceAgeDays: z.number(), priceDates: pricedLegs(z.string()),
@@ -205,6 +240,16 @@ const vendorRiskRequest = z.looseObject({ asOf: z.string(), currency: z.string()
   vendors: z.array(z.looseObject({ id: z.string(), approvalStatus: z.string() })), incidentCoverage: z.array(z.looseObject({ vendorId: z.string() })) });
 const exactShare = z.strictObject({ numerator: z.string().regex(/^[0-9]+$/), denominator: z.string().regex(/^[1-9][0-9]*$/) });
 const atMost = (a: z.infer<typeof exactShare>, b: z.infer<typeof exactShare>) => BigInt(a.numerator) * BigInt(b.denominator) <= BigInt(b.numerator) * BigInt(a.denominator);
+// GF-M18 puts the supplied scores of reviewers together. It judges no topic itself, and a topic without evidence stays open.
+const topicAxis = z.enum(["financial", "impact"]), topicText = z.object({ id: z.string(), version: z.string() });
+const topicRequest = z.looseObject({ taxonomy: z.looseObject({ ...topicText.shape, topics: z.array(z.object({ id: z.string(), industries: z.array(z.string()) })) }),
+  framework: z.looseObject({ ...topicText.shape, combination: z.string(), scaleMax: z.number(), materialityThreshold: z.number(), weights: z.unknown() }), boundary: z.looseObject({ industry: z.string() }),
+  evidence: z.array(z.looseObject({ id: z.string(), topic: z.string(), axis: topicAxis })) });
+const topicSide = z.looseObject({ status: z.enum(["assessed", "awaiting_review", "insufficient_evidence"]), material: z.boolean().nullable(), evidenceIds: z.array(z.string()) });
+const topicResult = z.looseObject({ model: z.literal("GF-M18"), modelVersion: z.string(), computationStatus: z.literal("computed"), certification: z.literal("not_established"), taxonomy: z.unknown(), framework: z.unknown(), boundary: z.unknown(),
+  applicableTopics: z.array(z.string()), excludedEvidence: z.array(z.looseObject({ evidenceId: z.string() })),
+  topics: z.array(z.object({ topic: z.string(), financial: topicSide, impact: topicSide, material: z.boolean().nullable(), determination: z.string() })),
+  compositeScore: z.looseObject({ scores: z.record(z.string(), exactShare), ranks: z.record(z.string(), z.number()) }).nullable() });
 const vendorRisk = z.looseObject({ model: z.literal("GF-M09"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), asOf: z.string(), currency: z.string(), minorDigits: z.number(), ruleVersion: z.string(),
   assuranceStatements: z.string().startsWith("none_generated"), excludedNotApprovedVendors: z.array(z.string()), reviewQueue: z.array(z.string()), materialChangeCases: z.array(z.looseObject({ vendorId: z.string() })),
   vendors: z.array(z.looseObject({ vendorId: z.string(), actions: z.array(z.string()), caseOpened: z.boolean(), incidentCoverage: z.looseObject({ status: z.string() }),
@@ -368,6 +413,107 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
       throw new Error("valuation_output_identity_mismatch");
     }
     if (result.signalByDelay.every(row => row.emittedCount === 0)) return { status: "inconclusive", reason: "no_sample_has_a_reliable_book" } as const;
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "esg-materiality-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = topicResult.parse(output), request = topicRequest.parse(input), { taxonomy, framework, boundary } = request;
+    const applicable = taxonomy.topics.filter(({ industries }) => industries.includes("*") || industries.includes(boundary.industry)).map(({ id }) => id).sort();
+    const leftOut = new Set(result.excludedEvidence.map(({ evidenceId }) => evidenceId)), supplied = new Map(request.evidence.map(row => [row.id, row]));
+    const { id, version, combination, scaleMax, materialityThreshold } = framework, composite = result.compositeScore;
+    const scores = composite ? Object.entries(composite.scores) : [];
+    if (result.modelVersion !== tag || !isDeepStrictEqual(result.taxonomy, { id: taxonomy.id, version: taxonomy.version }) || !isDeepStrictEqual(result.boundary, boundary)
+        || !isDeepStrictEqual(result.framework, { id, version, combination, scaleMax, materialityThreshold })
+        || !isDeepStrictEqual([...result.applicableTopics].sort(), applicable) || !isDeepStrictEqual(result.topics.map(({ topic }) => topic).sort(), applicable)
+        || result.topics.some(({ topic, material, determination, ...sides }) =>
+          // What is not known may not be called unimportant.
+          determination !== (material === null ? "undetermined" : material ? "material" : "not_material")
+          || (["financial", "impact"] as const).some(axis => (sides[axis].material === null) !== (sides[axis].status !== "assessed")
+            || sides[axis].evidenceIds.some(source => leftOut.has(source) || supplied.get(source)?.topic !== topic || supplied.get(source)?.axis !== axis)))
+        || (composite === null) !== (framework.weights === null)
+        // Equal scores share a place, whatever the names are.
+        || (composite && !isDeepStrictEqual(composite.ranks, Object.fromEntries(scores.map(([topic, score]) => [topic, 1 + scores.filter(([, other]) => !atMost(other, score)).length]))))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (result.topics.every(({ determination }) => determination === "undetermined")) return { status: "inconclusive", reason: "no_topic_could_be_judged" } as const;
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "regulatory-change-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = ruleChanges.parse(output), { current, predecessor, obligationCatalogue, emittedEventKeys, ...request } = ruleRequest.parse(input);
+    const after = new Map(current.passages.map(({ id, text }) => [id, text])), before = new Map(predecessor?.passages.map(({ id, text }) => [id, text]));
+    const { publicationDate, adoptionDate, effectiveDate } = current, returned = new Set(result.events.map(({ eventKey }) => eventKey));
+    const days = effectiveDate && (Date.parse(effectiveDate) - Date.parse(request.asOfDate)) / 86_400_000;
+    if (result.modelVersion !== tag || result.sourceId !== request.sourceId || result.jurisdiction !== request.jurisdiction || result.documentVersion !== current.documentVersion
+        || result.status !== current.status || !isDeepStrictEqual(result.dates, { publicationDate, adoptionDate, effectiveDate }) || result.daysUntilEffective !== days
+        || result.comparison !== (predecessor ? "predecessor_compared" : "initial_capture") || result.obligationCatalogueVersion !== obligationCatalogue.version
+        // A change is reported once, and with the words of the two documents.
+        || returned.size !== result.events.length || emittedEventKeys.some(key => returned.has(key)) || result.suppressedDuplicateEventKeys.some(key => !emittedEventKeys.includes(key))
+        || result.events.some(({ kind, passageId, previousPassageId, beforeText, afterText }) => passageId !== undefined && (kind === "passage_renumbered"
+          ? !after.has(passageId) || after.get(passageId) !== before.get(previousPassageId ?? "")
+          : afterText !== after.get(passageId) || beforeText !== before.get(passageId) || afterText === beforeText))
+        // A task is about a returned change, and goes to the owner that the list names.
+        || result.reviewTasks.some(({ eventKey, obligationId, policyId, assignee }) => !returned.has(eventKey)
+          || (obligationId !== undefined && !obligationCatalogue.entries.some(entry => entry.obligationId === obligationId && entry.policyId === policyId && entry.policyOwner === assignee)))
+        || result.passagesWithoutObligation.some(id => !after.has(id)) || result.obligationsWithoutPassage.some(({ passageId }) => after.has(passageId) || before.has(passageId))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "monte-carlo-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = randomPaths.parse(output), request = randomPathRequest.parse(input), { states, steps, stepDays, paths, samplePaths, driftConvention } = request;
+    const close = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b)), years = steps * stepDays / 365;
+    const start = states.map(({ initialLevel }) => initialLevel), enough = paths >= 256;
+    if (result.modelVersion !== tag || (["rng", "seed", "stream", "startDate", "paths", "steps", "driftConvention"] as const).some(name => result[name] !== request[name])
+        || Date.parse(result.endDate) - Date.parse(request.startDate) !== steps * stepDays * 86_400_000
+        || !isDeepStrictEqual(result.terminal.map(({ id }) => id), states.map(({ id }) => id))
+        || result.meanPath.length !== steps || result.meanPath.some(row => row.length !== states.length) || result.samplePaths.length !== samplePaths
+        || result.samplePaths.some(({ pathIndex, levels }, place) => pathIndex !== place || levels.length !== steps + 1 || levels.some(row => row.length !== states.length) || !isDeepStrictEqual(levels[0], start))
+        || result.terminal.some((row, place) => {
+          const { initialLevel, annualDriftPpm, annualVolatilityPpm } = states[place]!, variance = (annualVolatilityPpm / 1e6) ** 2;
+          // The expected level of the declared process, from the formula.
+          const expected = initialLevel * Math.exp((annualDriftPpm / 1e6 + (driftConvention === "log_return_mean" ? variance / 2 : 0)) * years);
+          return !close(row.analyticMean, expected) || !close(row.terminalMean, row.analyticMean + row.meanErrorFromDeclaredProcess) || !close(row.terminalMean, result.meanPath.at(-1)![place]!)
+            || (row.terminalSampleVariance === null) !== (paths === 1) || (row.meanStandardError === null) !== (paths === 1)
+            || row.quantiles.some(({ level, standardError }, k) => (standardError === null) === enough || (k > 0 && level < row.quantiles[k - 1]!.level));
+        })) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "reserving-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = claimsReserves.parse(output), request = claimsTriangle.parse(input), { cohorts, factors, totals } = result, { accidentYears: years, developmentMonths: ages } = request;
+    const done = cohorts.flatMap(row => row.status === "computed_provisional" ? [row] : []), complete = done.length === years.length;
+    const sum = (name: "ultimateMinor" | "paidToDateMinor" | "reportedToDateMinor" | "outstandingMinor" | "ibnrMinor" | "caseReserveMinor") => String(done.reduce((total, row) => total + BigInt(row[name]), 0n));
+    const full = Number(request.valuationDate.slice(0, 4)) - (request.valuationDate.endsWith("-12-31") ? 0 : 1);
+    // A year is behind when its newest cell that was due is missing.
+    const behind = cohorts.flatMap(({ accidentYear, latestDevelopmentMonth }) => {
+      const dueDevelopmentMonth = ages.filter(age => accidentYear + age / 12 - 1 <= full).at(-1);
+      return dueDevelopmentMonth && (latestDevelopmentMonth ?? 0) < dueDevelopmentMonth ? [{ accidentYear, latestDevelopmentMonth, dueDevelopmentMonth }] : [];
+    });
+    if (result.modelVersion !== tag || (["currency", "minorDigits", "valuationDate", "basis", "method", "representation", "tail", "overrides", "recoveries"] as const).some(name => !isDeepStrictEqual(result[name], request[name]))
+        || !isDeepStrictEqual(cohorts.map(({ accidentYear }) => accidentYear), years) || !isDeepStrictEqual(factors.map(({ fromMonth }) => fromMonth), ages.slice(0, -1))
+        || result.computationStatus !== (complete ? "computed_provisional" : done.length ? "computed_partial" : "unavailable") || (totals !== null) !== complete
+        || (["paidToDateMinor", "reportedToDateMinor", "aPrioriUltimateMinor"] as const).some(name => !isDeepStrictEqual(cohorts.map(row => row[name]), request[name]))
+        || !isDeepStrictEqual(result.cohortsBehindValuationDate, behind)
+        || !isDeepStrictEqual(result.factorsFromOneYear, factors.filter(({ status, pairedAccidentYears }) => status === "observed" && pairedAccidentYears.length === 1).map(({ fromMonth }) => fromMonth))
+        || done.some(row => {
+          const paid = BigInt(row.paidToDateMinor), reported = BigInt(row.reportedToDateMinor), ultimate = BigInt(row.ultimateMinor), latest = request.basis === "paid" ? paid : reported;
+          const [top, bottom] = [BigInt(row.rawUltimateMinor.numerator), BigInt(row.rawUltimateMinor.denominator)], [up, down] = [BigInt(row.developmentToUltimate.numerator), BigInt(row.developmentToUltimate.denominator)];
+          const away = 2n * (top - ultimate * bottom);
+          return (request.method === "chain_ladder" ? top * down !== latest * up * bottom : top * up !== (latest * up + BigInt(row.aPrioriUltimateMinor!) * (up - down)) * bottom)
+            || away > bottom || away < -bottom || BigInt(row.outstandingMinor) !== ultimate - paid || BigInt(row.ibnrMinor) !== ultimate - reported || BigInt(row.caseReserveMinor) !== reported - paid;
+        })
+        || (totals && (["ultimateMinor", "paidToDateMinor", "reportedToDateMinor", "outstandingMinor", "ibnrMinor", "caseReserveMinor"] as const).some(name => totals[name] !== sum(name)))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (!complete) return { status: "inconclusive", reason: "an_accident_year_has_no_result" } as const;
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "calendar-spread-1_3_0") {

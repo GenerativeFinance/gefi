@@ -2,6 +2,22 @@
   "comment": "The recorded result of each GF-M protocol version that a corrected producer's plan superseded (#1232). The version stays registered and can be run again; evaluation/tests/test_gfm_protocol_revisions.py runs it and compares.",
   "results": [
     {
+      "experimentId": "GF-M17",
+      "protocolVersion": "v1",
+      "protocolSha256": "4a6a02c8bb685a36d7bfda26cd47cd3a8fcf073d9826869e4684916cde51a8b0",
+      "registeredAt": "2026-12-04",
+      "modelVersion": "regulatory-change-1.0.0",
+      "status": "passed"
+    },
+    {
+      "experimentId": "GF-M18",
+      "protocolVersion": "v1",
+      "protocolSha256": "ebd576e0ca69f4d94f26b52b0178619cc784b20f8c6e252794573acdbbd4c4a9",
+      "registeredAt": "2026-12-04",
+      "modelVersion": "esg-materiality-1.0.0",
+      "status": "passed"
+    },
+    {
       "experimentId": "GF-M24",
       "protocolVersion": "v1",
       "protocolSha256": "1cd846f0530ba75edf738468c27a2c59344b00f2cf9e1b2b3b0088c19d7308f8",
@@ -55,6 +71,30 @@
       "protocolSha256": "0e383d16467f6521920ed2701d158c61c7cf7cfdd670359ecd404dc27f788b45",
       "registeredAt": "2026-12-04",
       "modelVersion": "credit-memo-facts-1.0.0",
+      "status": "passed"
+    },
+    {
+      "experimentId": "GF-M85",
+      "protocolVersion": "v1",
+      "protocolSha256": "31fdd5309fab3da59e772a1a19e8818e0897719d6b2a1adf0795b94822cfdcc2",
+      "registeredAt": "2026-12-04",
+      "modelVersion": "wallet-risk-1.0.0",
+      "status": "passed"
+    },
+    {
+      "experimentId": "GF-M88",
+      "protocolVersion": "v3",
+      "protocolSha256": "99aa1def78a521bc160e47e5bfb378e9d35f38240ef0ca03f0b6bf6ed10df70a",
+      "registeredAt": "2026-12-25",
+      "modelVersion": "monte-carlo-1.0.0",
+      "status": "passed"
+    },
+    {
+      "experimentId": "GF-M92",
+      "protocolVersion": "v2",
+      "protocolSha256": "cdb74b751a6bef9dbb336fee4a24bb5cee24af1d7992fe363bc601fc689f79a6",
+      "registeredAt": "2026-12-23",
+      "modelVersion": "reserving-1.0.1",
       "status": "passed"
     }
   ]

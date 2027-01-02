@@ -72,6 +72,7 @@ DATED = [
     row('rate', 'deposit-behavior-1.0.0', lambda c: c['rateObservations'], lambda c: {'segment': 'sme', 'depositRatePpm': 20000, 'policyRatePpm': 60000}, 'date', YEAR_END, reports=['excludedAfterCutoff']),
     row('account', 'deposit-behavior-1.0.0', lambda c: c['accounts'], lambda c: {'id': 'extra', 'segment': 'sme', 'exit': None, 'snapshots': []}, 'openDate', YEAR_END, reports=['excludedAfterCutoff']),
     row('curve', 'yield-curve-forecast-1.0.0', lambda c: c['curves'], lambda c: {**c['curves'][-1], 'period': '2024-10'}, 'asOf', ('2024-12-31T00:00:00Z', '2024-12-31T00:00:01Z'), 'refused:CURVE_AFTER_CUTOFF'),
+    row('evidence', 'esg-materiality-1.2.0', lambda c: c['evidence'], lambda c: {**c['evidence'][0], 'id': 'extra', 'kind': 'claim', 'metric': 'smoke', 'claimDirection': 'increase'}, 'date', YEAR_END, reports=['excludedEvidence']),
     row('payout', 'vc-portfolio-1.0.0', lambda c: c['lpDistributions'], lambda c: {'id': 'extra', 'amountMinor': '1000'}, 'date', YEAR_END, 'refused:FUND_FLOW_ID_OR_DATE'),
     row('sale', 'vc-portfolio-1.0.0', lambda c: c['positions'][0]['events'], lambda c: {'id': 'extra', 'kind': 'sell', 'shares': '1000', 'amountMinor': '10000'}, 'date', YEAR_END, 'refused:POSITION_EVENT_ORDER'),
     row('cash flow', 'fund-performance-1.0.1', lambda c: c['net']['flows'], lambda c: {**c['net']['flows'][-1], 'id': 'extra'}, 'date', ('2027-01-01', '2027-01-02'), 'refused:FUTURE_CASHFLOW'),
@@ -87,7 +88,10 @@ DATED = [
     change('risk numbers', 'portfolio-optimiser-1.0.0', lambda c: c['market'], {'expectedReturns': ['0.03', '0.01', '0.012']}, 'covarianceAsOfDate', YEAR_END, 'refused:FUTURE_COVARIANCE'),
     change('risk numbers', 'risk-parity-1.0.1', lambda c: c['market'], {'covariance': [['0.05', '0', '0.004'], ['0', '0.01', '0'], ['0.004', '0', '0.01']]}, 'covarianceAsOfDate', YEAR_END, 'refused:FUTURE_COVARIANCE'),
     change('price', 'fx-triangular-cycle-1.1.0', lambda c: c['quotes'][0], {'ask': '1.3'}, 'timestampMs', (1100, 1101), 'refused:QUOTE_AFTER_AS_OF'),
-    change('price date', 'calendar-spread-1.3.0', lambda c: c['priceDates'], {}, 'near', ('2027-01-01', '2027-01-02'), 'refused:PRICE_AFTER_VALUATION')]
+    change('price date', 'calendar-spread-1.3.0', lambda c: c['priceDates'], {}, 'near', ('2027-01-01', '2027-01-02'), 'refused:PRICE_AFTER_VALUATION'),
+    change('rule text', 'regulatory-change-1.2.0', lambda c: c['current'], {'passages': [{'id': 'p1', 'text': 'Report every day.'}]}, 'retrievedAt', ('2026-10-01', '2026-10-02'), 'refused:SNAPSHOT_AFTER_ASOF'),
+    # The day of the estimate moves here, because the cells of a triangle carry no date of their own.
+    change('claims', 'reserving-1.1.0', lambda c: c, {}, 'valuationDate', ('2025-12-31', '2025-12-30'), 'refused:FUTURE_TRIANGLE_CELL')]
 
 # tag: (change the last observation, what was decided before it)
 PATHS = {
@@ -112,6 +116,7 @@ NO_CUTOFF = {
                      'liquidation-1.0.0', 'liquidity-stress-1.0.0', 'lp-treasury-1.0.0', 'mbo-1.1.0', 'merger-1.0.0', 'mortgage-hazard-1.1.0', 'project-finance-1.0.0', 'purchase-allocation-1.0.0', 're-development-1.0.0', 're-underwriting-1.0.0', 'real-options-1.0.0',
                      'recapitalization-1.0.0', 'renewable-1.1.0', 'securitization-1.2.0', 'spin-off-1.0.0', 'vc-valuation-1.0.0', 'waterfall-1.0.0', 'working-capital-1.0.0'], PLAN),
     **dict.fromkeys(['credit-memo-facts-1.1.0', 'irrbb-1.0.0', 'quote-iv-black76-1.0.0'], UNDATED),
+    'monte-carlo-1.1.0': 'its indices are made up, and nothing is observed',
     'fixed-income-arb-1.0.1': 'its later prices are supplied what-if paths, one result for each'}
 
 
